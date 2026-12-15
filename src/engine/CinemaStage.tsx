@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useId, useMemo } from 'react';
 import { AbsoluteFill, useCurrentFrame, useVideoConfig } from 'remotion';
 import { useCameraState } from './CameraRig';
 import { useCinemaEngine } from './context';
@@ -251,12 +251,15 @@ export const DepthParticles: React.FC<DepthParticlesProps> = ({
     [width, height, seed, effectiveStars, effectiveDust, effectiveBokeh]
   );
 
+  const rawId = useId();
+  const safeUid = rawId.replace(/[^a-zA-Z0-9_-]/g, '');
+
   if (opacity <= 0.005 || particles.length === 0) {
     return null;
   }
 
-  const gradWarmId = `dp-bokeh-warm-${seed}`;
-  const gradCoolId = `dp-bokeh-cool-${seed}`;
+  const gradWarmId = `dp-bokeh-warm-${safeUid}-${seed}`;
+  const gradCoolId = `dp-bokeh-cool-${safeUid}-${seed}`;
 
   const totalShiftX = parallaxX + cam.panX;
   const totalShiftY = parallaxY + cam.panY;
@@ -410,9 +413,11 @@ export const CinemaStage: React.FC<CinemaStageProps> = ({
     1.4
   );
 
+  const stageUid = useId().replace(/[^a-zA-Z0-9_-]/g, '');
+
   // فیلم‌گرین در حالت preview خاموش می‌شود تا فریم‌ریت استودیو کاملاً روان باشد
   const showGrain = quality === 'final' && grainIntensity > 0.02 && theme.grainOpacity > 0;
-  const grainFilterId = `cinema-stage-grain-${seed}`;
+  const grainFilterId = `cinema-stage-grain-${stageUid}-${seed}`;
 
   const backdropStyle: React.CSSProperties = {
     background: buildBackdropGradient(theme),

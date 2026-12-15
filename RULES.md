@@ -1,36 +1,32 @@
-# Motion Graphics Project Rules (Remotion + Cinema Engine)
+# Pure-Code Motion Graphics Engine v2.0 — Project Rules
 
-## 1. Project Context
-- **Framework:** Remotion (React + TypeScript), vertical 9:16 format (`1080x1920`, `30fps`) for Instagram Reels.
-- **Language & Direction:** Persian (`fa-IR`, `rtl`) with `@fontsource/vazirmatn` (weights 400–900), already loaded globally by `CinemaEngine`.
-- **Goal:** Studio-grade, dark cinematic motion graphics with high visual polish—never flat educational slides, boxed diagrams, or cluttered tables.
+## 1. Zero-Raster Mandate & Controlled Real-Product Exception
+- **100% Code-Generated Motion Graphics:** Every character (human or animal), background, world, texture, prop, particle, and UI visual in `src/engine/` and `src/projects/` MUST be built procedurally with **React, SVG, CSS, HTML5 Canvas 2D, or Three.js**.
+- **Strict ESLint Enforcement + Product Whitelist:** Importing `.jpg`, `.jpeg`, `.png`, `.gif`, `.webp`, `.bmp`, `.avif`, or AI-generated images is strictly forbidden across `src/engine/` and `src/projects/`. The **only** permitted exception is real physical product photography placed inside a project's dedicated `products/` folder (e.g. `import hero from './products/earbud.png'`) and rendered inside `<ProductPackshot />`.
+- **Deterministic Only:** Never use `Math.random()`, `Date.now()`, or CSS `@keyframes`/`transition` for animated values. Drive every motion from `useCurrentFrame()`, `seededRandom()`, `@remotion/noise`, and `@remotion/paths` so AI Studio preview and local `remotion render` match frame-for-frame.
 
-## 2. Mandatory Engine Usage (`src/engine`)
-- Always import engine modules from the single barrel entry point (`../../engine` or relative path to `src/engine`).
-- Do **not** manually re-implement font imports, backdrop gradients, safe zones, camera math, or BGM fades.
-- Use the built-in engine components:
-  - **Core & Theme:** `CinemaEngine`, `THEMES`, `createTheme`, `useCinemaTheme`, `useSafeZone`
-  - **Camera & Depth:** `CameraRig`, `DepthLayer`, `CameraFollow`
-  - **Atmosphere:** `CinemaStage`, `DepthParticles`
-  - **Lighting FX:** `VolumetricRays`, `AnamorphicFlare`, `LightShockwave`, `RimGlow`, `CutFlash`, `ChromaticImpact`
-  - **Typography & CTA:** `KineticTitle`, `HeroCallout`, `MinimalCtaBar`
-  - **Audio:** `AudioMixer`, `SfxTrack`, `shiftSfxCues`
-  - **Timing & Motion:** `MOTION_SPRINGS`, `cueToFrame`, `buildSceneWindow`, `mapCuesToFrames`, `toPersianDigits`, `formatPersianNumber`, `withAlpha`
+## 2. Workspace Organization (Engine v2.5)
+- `src/engine/`: Core Pure-Code Motion Engine v2.5 (single barrel import from `../../engine`).
+  - `core/`: `defineStoryboard`, `useResolvedQuality`, `evaluateScalarTrack`, `squashAndStretch`, `anticipationMove`, `organicDrift2D`, `organicWave`, `secondaryLag`, `drawSvgPath`, `morphSvgPaths`, `sampleSvgPath`.
+  - `rigging/`: `Bone`, `solveTwoBoneIK`, `computeBlink`, `computeLipSync`, `computeBreathing`, `ProceduralFace`, `FACE_EXPRESSION_PRESETS`, `blendExpressions`, `HumanCharacter` (with `lipSync` + `heldProp`), `ProceduralAnimal` (fox/cat), `ProceduralBird` (songbird/owl/parrot with 2-segment flapping wings), poses (`createIdlePose`, `createWalkPose`, `createRunPose`, `createSitPose`, `createThinkPose`, `createHoldPhonePose`, `createSurprisedPose`, `createWavePose`, `createPointPose`, `createJumpPose`, `blendHumanPose`).
+  - `audio/` & `typography/`: `defineNarrationScript`, `computeTextLipSync`, `useSmartLipSync` (dual-mode: real audio waveform via `@remotion/media-utils` locally, automatic Persian script phoneme fallback in AI Studio), `CaptionOverlay`, `BidiText`.
+  - `product/`: `ProductPackshot` (studio pedestal, halo glow, contact shadow, 3D tilt, specular sweep, automatic vector mockup fallback when file is not yet uploaded), `ProductCallout` (animated SVG leader lines + Persian/Bidi spec pins), `ProductCompareStage`, `useProductPhotoStatus`.
+  - `graphics/`: `ART_PRESETS` (`scienceFlat`, `swissEditorial`, `techBlueprint`, `studioDark`), `ArtPresetBackdrop`, `useResponsiveStage` (9:16 + 16:9), `PaperGrainOverlay`, `ProceduralSvgPatterns`, `DeterministicCanvas2D`, `ProceduralSky`, `ProceduralHills`, `ProceduralTree`, `ProceduralLampPost`, `ProceduralCitySkyline`, `ProceduralDeskSetup`, `ProceduralChartCard`.
+  - `transitions/`: `SceneTransition` (`iris`, `wipe-left`, `wipe-right`, `wipe-up`, `curtain`, `flash`).
+  - `three/`: `ProceduralThreeStage` (with `RoomEnvironment`, `preserveDrawingBuffer`, `delayRender`), `createBrushedMetalTexture`, `createTechGridTexture`, `createRadialShadowTexture`, `disposeObject3D`.
+- `src/projects/<project-name>/`: All new 100% pure-code motion graphics compositions (with optional `products/` folder strictly for real product photos).
+- `src/archive/LegacyReels.tsx` & `src/reels/`: Archived legacy reels (preserved for reference; do not import from them in new projects).
 
-## 3. Modular File Architecture (Per Reel)
-Never cram an entire Reel or complex SVG props into one huge file. Split every new Reel cleanly:
-- `src/reels/<ReelName>/index.tsx`: Main composition wrapping `CinemaEngine`, `AudioMixer`, dynamic timing from `RAW_CUES` + `VOICEOVER_RATE`, and scene `<Sequence>` layout.
-- `src/reels/<ReelName>/props/*.tsx`: One dedicated file per complex hero SVG object with multi-layer shading, specular highlights, rim lighting, and internal micro-animations.
-- `src/reels/<ReelName>/scenes/*.tsx`: Lightweight director files combining props, `CameraRig`, `DepthLayer`, `LightingFX`, and `KineticTitle`.
+## 3. Hybrid AI Studio + Local Drop-In Workflow (Audio & Real Product Photos)
+- **Narration:** Define the Persian script with `defineNarrationScript` and pass `script` + optional `audioSrc` (`import voiceover from './voiceover.wav'`) into `useSmartLipSync`. In AI Studio, `remotion.config.ts` provides a silent fallback and `useSmartLipSync` drives Persian phoneme lip-sync from text; on local PC, dropping `voiceover.wav`/`.mp3` automatically upgrades to real speech-frequency lip-sync.
+- **Real Product Photos:** Import from `./products/<name>.png` (or `../products/<name>.png`) and pass to `<ProductPackshot src={...} mockupShape="..." />`. In AI Studio without the photo file, `remotion.config.ts` resolves a sentinel fallback and `ProductPackshot` renders a sleek studio vector mockup; on local PC, dropping `<name>.png`/`.webp`/`.jpg` into that `products/` folder automatically renders the real photo with zero code edits.
+- **Captions:** Use `<CaptionOverlay script={...} syncOffsetFrames={0} />` so final local timing tweaks only require adjusting `syncOffsetFrames` or beat timestamps.
 
-## 4. Visual & Retention Standards
-- **Cinematic First:** Dark ambient palettes, volumetric glow (`screen` blend mode), subtle rim lights, layered parallax, and continuous organic camera movement.
-- **Safe Zone:** Keep all titles, callouts, and CTAs inside `INSTAGRAM_SAFE_ZONE` (handled automatically by `KineticTitle`, `HeroCallout`, and `MinimalCtaBar`).
-- **Dynamic Audio Sync:** Calculate all scene windows and SFX triggers from raw voiceover timestamps (`RAW_CUES`) and `VOICEOVER_RATE` (default `1.15`). Keep BGM subtle (`maxVolume: 0.075` with fades and optional ducking).
-- **Audio Assets:** Reference shared audio constants from `src/assets/audio` (e.g., `BGM`, `SFX`) rather than hardcoding paths.
-- **Ending CTA:** Avoid slow "goodbye" phrasing. Right after the key takeaway, use `MinimalCtaBar` with a fast 2-choice numbered comment prompt and a short follow hook tied to the next episode.
-
-## 5. Code Hygiene & Delivery
-- Code must pass strict TypeScript checks (`npx tsc --noEmit`).
-- Define complex `React.CSSProperties` objects and callbacks cleanly outside JSX tags to prevent `swc-loader` issues.
-- Deliver complete, self-contained files (never truncated snippets with placeholders) one file or small batch at a time when building a new Reel.
+## 4. Preview vs. Local Render Workflow
+- Use `quality="auto"` on `<CinemaEngine>` (default): runs optimized `'preview'` in AI Studio Studio and switches automatically to `'final'` during local `remotion render`.
+- **Preview in AI Studio:** `npm run dev`
+- **Local Studio:** `npm run studio`
+- **Local MP4 Render:** `npx remotion render <CompositionId> out/<name>.mp4 --codec=h264 --crf=16`
+- **Quick Showcase Render:** `npm run render:showcase`
+- **Single Still Frame:** `npx remotion still <CompositionId> out/frame.png --frame=60`
+- **Verify Code:** `npm run lint` (runs ESLint zero-raster checks + strict TypeScript `tsc`).

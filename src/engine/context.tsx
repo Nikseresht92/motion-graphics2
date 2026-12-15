@@ -7,6 +7,7 @@ import '@fontsource/vazirmatn/900.css';
 
 import React, { createContext, useContext, useMemo } from 'react';
 import { AbsoluteFill } from 'remotion';
+import { useResolvedQuality } from './core/timeline';
 import { THEMES, ThemeId, createTheme, resolveTheme } from './themes';
 import {
   CinemaTheme,
@@ -128,8 +129,8 @@ export interface CinemaEngineProps {
   theme?: ThemeId | CinemaTheme;
   /** اصلاح سریع برخی رنگ‌های تم فعال بدون نیاز به ساخت تم جدید */
   themeOverrides?: Partial<CinemaTheme>;
-  /** حالت preview برای تست سریع در استودیو و final برای رندر خروجی */
-  quality?: EngineQuality;
+  /** حالت preview برای پیش‌نمایش سریع، final برای رندر کامل، و auto برای تشخیص خودکار محیط */
+  quality?: EngineQuality | 'auto';
   /** پریست آماده حاشیه امن (پیش‌فرض: instagram-reels) */
   safeZonePreset?: SafeZonePreset;
   /** تغییر دستی بخشی از حاشیه‌های امن روی پریست انتخابی */
@@ -146,7 +147,7 @@ export interface CinemaEngineProps {
 export const CinemaEngine: React.FC<CinemaEngineProps> = ({
   theme = 'midnightAmber',
   themeOverrides,
-  quality = 'final',
+  quality = 'auto',
   safeZonePreset = 'instagram-reels',
   safeZone,
   direction = 'rtl',
@@ -155,6 +156,8 @@ export const CinemaEngine: React.FC<CinemaEngineProps> = ({
   showSafeZoneGuide = false,
   children,
 }) => {
+  const resolvedQuality = useResolvedQuality(quality);
+
   const resolvedTheme = useMemo<CinemaTheme>(() => {
     const base = resolveTheme(theme);
     if (!themeOverrides) {
@@ -177,13 +180,13 @@ export const CinemaEngine: React.FC<CinemaEngineProps> = ({
   const config = useMemo<EngineConfig>(
     () => ({
       theme: resolvedTheme,
-      quality,
+      quality: resolvedQuality,
       safeZone: resolvedSafeZone,
       direction,
       fontFamily,
       monoFamily,
     }),
-    [resolvedTheme, quality, resolvedSafeZone, direction, fontFamily, monoFamily]
+    [resolvedTheme, resolvedQuality, resolvedSafeZone, direction, fontFamily, monoFamily]
   );
 
   const rootStyle = useMemo<React.CSSProperties>(

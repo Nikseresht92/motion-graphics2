@@ -13,6 +13,13 @@ const AUDIO_EXTENSIONS = ["wav", "mp3", "m4a", "ogg", "aac"] as const;
 const AUDIO_EXT_RE = /\.(mp3|wav|m4a|ogg|aac)$/i;
 const FALLBACK_DIR = path.resolve(process.cwd(), ".cache", "audio-fallbacks");
 
+const PRODUCT_EXTENSIONS = ["png", "webp", "jpg", "jpeg", "avif"] as const;
+const PRODUCT_EXT_RE = /\.(png|webp|jpg|jpeg|avif)$/i;
+const PRODUCT_REQUEST_RE = /(^|\/)products\/[^/]+\.(png|webp|jpg|jpeg|avif)$/i;
+const PRODUCT_FALLBACK_DIR = path.resolve(process.cwd(), ".cache", "product-fallbacks");
+const TRANSPARENT_1X1_PNG_BASE64 =
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
+
 function createSilentWavBuffer(durationSec = 1, sampleRate = 22050): Buffer {
   const numChannels = 1;
   const bitsPerSample = 16;
@@ -62,6 +69,21 @@ function getSilentFallbackPath(ext: string): string {
   return fallbackFile;
 }
 
+function getProductFallbackPath(): string {
+  fs.mkdirSync(PRODUCT_FALLBACK_DIR, { recursive: true });
+  const fallbackFile = path.join(
+    PRODUCT_FALLBACK_DIR,
+    "missing-product-placeholder.png"
+  );
+  if (!fs.existsSync(fallbackFile)) {
+    fs.writeFileSync(
+      fallbackFile,
+      Buffer.from(TRANSPARENT_1X1_PNG_BASE64, "base64")
+    );
+  }
+  return fallbackFile;
+}
+
 /**
  * Scans `src/` for all audio files and produces a deterministic fingerprint
  * (path + size + mtime). Attaching this to the bundler plugin ensures Remotion's
@@ -105,6 +127,58 @@ function getAudioAssetsFingerprint(rootDir: string): string {
   walk(srcDir);
   entries.sort();
   return entries.join("|") || "no-audio";
+}
+
+/**
+ * Scans `src/projects/**\/products/` and `public/products/` so dropping or
+ * replacing a real product photo on a local PC automatically invalidates
+ * Remotion's bundler cache.
+ */
+function getProductAssetsFingerprint(rootDir: string): string {
+  const entries: string[] = [];
+  const scanRoots = [
+    path.join(rootDir, "src", "projects"),
+    path.join(rootDir, "public", "products"),
+  ];
+
+  const walk = (dir: string, insideProductsDir: boolean) => {
+    if (!fs.existsSync(dir)) {
+      return;
+    }
+    let items: fs.Dirent[];
+    try {
+      items = fs.readdirSync(dir, { withFileTypes: true });
+    } catch {
+      return;
+    }
+
+    for (const item of items) {
+      const fullPath = path.join(dir, item.name);
+      if (item.isDirectory()) {
+        if (item.name === "node_modules" || item.name.startsWith(".")) {
+          continue;
+        }
+        walk(fullPath, insideProductsDir || item.name === "products");
+      } else if (
+        insideProductsDir &&
+        item.isFile() &&
+        PRODUCT_EXT_RE.test(item.name)
+      ) {
+        try {
+          const stat = fs.statSync(fullPath);
+          const rel = path.relative(rootDir, fullPath).replace(/\\/g, "/");
+          entries.push(`${rel}:${stat.size}:${Math.floor(stat.mtimeMs)}`);
+        } catch {
+          // Ignore transient unreadable file
+        }
+      }
+    }
+  };
+
+  walk(scanRoots[0], false);
+  walk(scanRoots[1], true);
+  entries.sort();
+  return entries.join("|") || "no-products";
 }
 
 /**
@@ -186,6 +260,76 @@ function findMatchingAudioFile(resolvedPath: string): {
   };
 }
 
+/**
+ * Finds a real product photo in a `products/` directory matching the requested
+ * base name with ANY supported image extension (.png, .webp, .jpg, .jpeg, .avif).
+ */
+function findMatchingProductFile(resolvedPath: string): {
+  file: string;
+  duplicates: string[];
+} | null {
+  const dir = path.dirname(resolvedPath);
+  if (!fs.existsSync(dir)) {
+    return null;
+  }
+
+  const lowerBase = path
+    .basename(resolvedPath, path.extname(resolvedPath))
+    .toLowerCase();
+  const allowedExts = new Set<string>(PRODUCT_EXTENSIONS);
+
+  let dirEntries: string[];
+  try {
+    dirEntries = fs.readdirSync(dir);
+  } catch {
+    return null;
+  }
+
+  const matches: Array<{ fullPath: string; mtimeMs: number; extRank: number }> = [];
+  for (const entry of dirEntries) {
+    const ext = path.extname(entry).slice(1).toLowerCase();
+    if (!allowedExts.has(ext)) {
+      continue;
+    }
+    const entryBase = path.basename(entry, path.extname(entry)).toLowerCase();
+    if (entryBase !== lowerBase) {
+      continue;
+    }
+    const fullPath = path.join(dir, entry);
+    try {
+      const stat = fs.statSync(fullPath);
+      if (!stat.isFile()) {
+        continue;
+      }
+      matches.push({
+        fullPath,
+        mtimeMs: stat.mtimeMs,
+        extRank: PRODUCT_EXTENSIONS.indexOf(
+          ext as (typeof PRODUCT_EXTENSIONS)[number]
+        ),
+      });
+    } catch {
+      // Ignore unreadable entry
+    }
+  }
+
+  if (matches.length === 0) {
+    return null;
+  }
+
+  matches.sort((a, b) => {
+    if (b.mtimeMs !== a.mtimeMs) {
+      return b.mtimeMs - a.mtimeMs;
+    }
+    return a.extRank - b.extRank;
+  });
+
+  return {
+    file: matches[0].fullPath,
+    duplicates: matches.slice(1).map((m) => m.fullPath),
+  };
+}
+
 Config.setRspack(true);
 Config.setVideoImageFormat("jpeg");
 Config.setOverwriteOutput(true);
@@ -194,7 +338,10 @@ Config.setDefaultPremountInSeconds(2);
 Config.overrideBundlerConfig((currentConfiguration) => {
   const warnedMissing = new Set<string>();
   const loggedLoaded = new Set<string>();
+  const warnedMissingProducts = new Set<string>();
+  const loggedLoadedProducts = new Set<string>();
   const audioAssetsFingerprint = getAudioAssetsFingerprint(process.cwd());
+  const productAssetsFingerprint = getProductAssetsFingerprint(process.cwd());
 
   const audioAssetResolverPlugin = {
     name: "audio-asset-resolver",
@@ -281,8 +428,85 @@ Config.overrideBundlerConfig((currentConfiguration) => {
     },
   };
 
+  const productAssetResolverPlugin = {
+    name: "product-asset-resolver",
+    productAssetsFingerprint,
+    apply(compiler: {
+      hooks: {
+        normalModuleFactory: {
+          tap: (
+            name: string,
+            cb: (nmf: {
+              hooks: {
+                beforeResolve: {
+                  tap: (
+                    tapName: string,
+                    handler: (resolveData?: {
+                      request?: string;
+                      context?: string;
+                    }) => void
+                  ) => void;
+                };
+              };
+            }) => void
+          ) => void;
+        };
+      };
+    }) {
+      compiler.hooks.normalModuleFactory.tap("product-asset-resolver", (nmf) => {
+        nmf.hooks.beforeResolve.tap("product-asset-resolver", (resolveData) => {
+          if (
+            !resolveData ||
+            typeof resolveData.request !== "string" ||
+            typeof resolveData.context !== "string"
+          ) {
+            return;
+          }
+
+          const cleanRequest = resolveData.request.split(/[?#]/)[0];
+          if (!cleanRequest.startsWith(".") || !PRODUCT_REQUEST_RE.test(cleanRequest)) {
+            return;
+          }
+
+          const resolvedPath = path.resolve(resolveData.context, cleanRequest);
+          const matched = findMatchingProductFile(resolvedPath);
+
+          if (matched) {
+            const relFile = path.relative(process.cwd(), matched.file);
+            if (!loggedLoadedProducts.has(relFile)) {
+              loggedLoadedProducts.add(relFile);
+              const sizeKb = (fs.statSync(matched.file).size / 1024).toFixed(1);
+              console.log(
+                `[product-resolver] Loaded real product photo: "${relFile}" (${sizeKb} KB)`
+              );
+            }
+
+            if (matched.file !== resolvedPath) {
+              resolveData.request = matched.file;
+            }
+            return;
+          }
+
+          const relPath = path.relative(process.cwd(), resolvedPath);
+          if (!warnedMissingProducts.has(relPath)) {
+            warnedMissingProducts.add(relPath);
+            console.warn(
+              `[product-fallback] Missing product photo "${relPath}" — ProductPackshot will render a vector studio mockup until the real file is placed locally.`
+            );
+          }
+
+          resolveData.request = getProductFallbackPath();
+        });
+      });
+    },
+  };
+
   return {
     ...currentConfiguration,
-    plugins: [...(currentConfiguration.plugins ?? []), audioAssetResolverPlugin],
+    plugins: [
+      ...(currentConfiguration.plugins ?? []),
+      audioAssetResolverPlugin,
+      productAssetResolverPlugin,
+    ],
   };
 });
