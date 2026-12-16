@@ -1,5 +1,5 @@
-import React from 'react';
-import { AbsoluteFill } from 'remotion';
+import React, { useMemo } from 'react';
+import { AbsoluteFill, useVideoConfig } from 'remotion';
 import {
   AudioMixer,
   CaptionOverlay,
@@ -10,6 +10,8 @@ import {
   TransitionSeries,
   createAutoDurationMetadata,
   fade,
+  scaleNarrationScript,
+  scaleStoryboard,
   slide,
   springTiming,
   wipe,
@@ -65,7 +67,28 @@ const R50I_SFX_CUES: readonly ProceduralSfxCue[] = [
 ];
 
 const ReelFiveMinutesInner: React.FC = () => {
-  const { byId } = R50I_STORYBOARD;
+  const { durationInFrames } = useVideoConfig();
+
+  // همگام‌سازی خودکار کل ۵ صحنه، افکت‌ها، موسیقی و زیرنویس با طول واقعی voiceover (مثلاً ۴۴ ثانیه)
+  const timeScale = durationInFrames / R50I_STORYBOARD.totalDurationInFrames;
+  const scaledStoryboard = useMemo(
+    () => scaleStoryboard(R50I_STORYBOARD, durationInFrames),
+    [durationInFrames]
+  );
+  const scaledNarration = useMemo(
+    () => scaleNarrationScript(R50I_NARRATION, timeScale),
+    [timeScale]
+  );
+  const scaledSfxCues = useMemo(
+    () =>
+      R50I_SFX_CUES.map((cue) => ({
+        ...cue,
+        frame: Math.round(cue.frame * timeScale),
+      })),
+    [timeScale]
+  );
+
+  const { byId } = scaledStoryboard;
   const springCfg = { damping: 18, stiffness: 160, mass: 0.9 };
 
   return (
@@ -81,14 +104,14 @@ const ReelFiveMinutesInner: React.FC = () => {
         bgmVolume={R50I_MUSIC_CONFIG.bgmVolume}
         bgmDuckedVolume={R50I_MUSIC_CONFIG.bgmDuckedVolume}
         voiceoverSrc={voiceoverAudio}
-        script={R50I_NARRATION}
+        script={scaledNarration}
         spotlights={[
           {
             id: 'anc-favorite-song',
             src: favoriteMusicAudio,
             fallbackPreset: 'lofiChillPad',
-            from: byId.ancSilence.from + 38,
-            to: byId.productReveal.from + 6,
+            from: byId.ancSilence.from + Math.round(38 * timeScale),
+            to: byId.productReveal.from + Math.round(6 * timeScale),
             startFromSec: R50I_MUSIC_CONFIG.favoriteStartFromSec,
             volume: R50I_MUSIC_CONFIG.favoriteVolume,
             duckedVolume: R50I_MUSIC_CONFIG.favoriteDuckedVolume,
@@ -98,15 +121,20 @@ const ReelFiveMinutesInner: React.FC = () => {
       />
 
       {/* افکت‌های صوتی ۱۰۰٪ کدی هماهنگ با اکشن صحنه‌ها */}
-      <ProceduralSfxTrack cues={R50I_SFX_CUES} masterVolume={0.85} />
+      <ProceduralSfxTrack cues={scaledSfxCues} masterVolume={0.85} />
 
-      {/* ترنزیشن‌های هم‌پوشان واقعی با @remotion/transitions (طول کل دقیقاً هم‌تراز استوری‌برد) */}
+      {/* ترنزیشن‌های هم‌پوشان واقعی با @remotion/transitions (طول کل دقیقاً ۱۰۰٪ هم‌تراز طول نهایی ویدیو) */}
       <TransitionSeries>
         <TransitionSeries.Sequence
           durationInFrames={byId.fiveMinutesHook.durationInFrames + TRANSITION_OVERLAP}
           name={byId.fiveMinutesHook.label}
         >
-          <Scene1HookFiveMin audioSrc={voiceoverAudio} />
+          <Scene1HookFiveMin
+            audioSrc={voiceoverAudio}
+            sceneStart={byId.fiveMinutesHook.from}
+            sceneDuration={byId.fiveMinutesHook.durationInFrames}
+            script={scaledNarration}
+          />
         </TransitionSeries.Sequence>
 
         <TransitionSeries.Transition
@@ -121,7 +149,12 @@ const ReelFiveMinutesInner: React.FC = () => {
           durationInFrames={byId.sensoryChaos.durationInFrames + TRANSITION_OVERLAP}
           name={byId.sensoryChaos.label}
         >
-          <Scene2SensoryChaos audioSrc={voiceoverAudio} />
+          <Scene2SensoryChaos
+            audioSrc={voiceoverAudio}
+            sceneStart={byId.sensoryChaos.from}
+            sceneDuration={byId.sensoryChaos.durationInFrames}
+            script={scaledNarration}
+          />
         </TransitionSeries.Sequence>
 
         <TransitionSeries.Transition
@@ -136,7 +169,12 @@ const ReelFiveMinutesInner: React.FC = () => {
           durationInFrames={byId.peaceTwist.durationInFrames + TRANSITION_OVERLAP}
           name={byId.peaceTwist.label}
         >
-          <Scene3PeaceTwist audioSrc={voiceoverAudio} />
+          <Scene3PeaceTwist
+            audioSrc={voiceoverAudio}
+            sceneStart={byId.peaceTwist.from}
+            sceneDuration={byId.peaceTwist.durationInFrames}
+            script={scaledNarration}
+          />
         </TransitionSeries.Sequence>
 
         <TransitionSeries.Transition
@@ -151,7 +189,12 @@ const ReelFiveMinutesInner: React.FC = () => {
           durationInFrames={byId.ancSilence.durationInFrames + TRANSITION_OVERLAP}
           name={byId.ancSilence.label}
         >
-          <Scene4AncSilence audioSrc={voiceoverAudio} />
+          <Scene4AncSilence
+            audioSrc={voiceoverAudio}
+            sceneStart={byId.ancSilence.from}
+            sceneDuration={byId.ancSilence.durationInFrames}
+            script={scaledNarration}
+          />
         </TransitionSeries.Sequence>
 
         <TransitionSeries.Transition
@@ -166,20 +209,25 @@ const ReelFiveMinutesInner: React.FC = () => {
           durationInFrames={byId.productReveal.durationInFrames}
           name={byId.productReveal.label}
         >
-          <Scene5ProductReveal audioSrc={voiceoverAudio} />
+          <Scene5ProductReveal
+            audioSrc={voiceoverAudio}
+            sceneStart={byId.productReveal.from}
+            sceneDuration={byId.productReveal.durationInFrames}
+            script={scaledNarration}
+          />
         </TransitionSeries.Sequence>
       </TransitionSeries>
 
       {/* زیرنویس فارسی کلمه‌به‌کلمه (در لحظه رونمایی نام بزرگ برند موقتاً مخفی می‌شود تا تمرکز روی محصول بماند) */}
       <CaptionOverlay
-        script={R50I_NARRATION}
+        script={scaledNarration}
         style="kurzgesagt"
         highlightColor="#FEF08A"
         wordByWord
         hideRanges={[
           {
-            from: byId.productReveal.from + 64,
-            to: byId.productReveal.from + 114,
+            from: byId.productReveal.from + Math.round(64 * timeScale),
+            to: byId.productReveal.from + Math.round(114 * timeScale),
           },
         ]}
       />
@@ -198,6 +246,7 @@ export const calculateR50iMetadata = createAutoDurationMetadata({
   fps: R50I_FPS,
   audioSrc: voiceoverAudio,
   tailPaddingSec: 0.6,
+  keepMinimumDuration: false,
 });
 
 /**

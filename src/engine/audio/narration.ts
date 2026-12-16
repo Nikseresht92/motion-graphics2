@@ -446,6 +446,77 @@ export const useSmartLipSync = (
   return { ...fallback, mode: 'procedural' };
 };
 
+/**
+ * مقیاس‌دهی خودکار کل اسکریپت نریشن (جملات و تک‌تک کلمات) به نسبت طول واقعی فایل voiceover
+ * تا زیرنویس‌ها، لیپ‌سینک و داکینگ موسیقی دقیقاً هم‌گام با کل مدت جدید ویدیو پخش شوند.
+ */
+export const scaleNarrationScript = (
+  script: NarrationScript,
+  scale: number
+): NarrationScript => {
+  if (!Number.isFinite(scale) || Math.abs(scale - 1) < 0.001) {
+    return script;
+  }
+
+  const safeScale = Math.max(0.25, scale);
+  const beats: ResolvedNarrationBeat[] = [];
+  const byId: Record<string, ResolvedNarrationBeat> = {};
+
+  for (let i = 0; i < script.beats.length; i++) {
+    const b = script.beats[i];
+    const from = Math.round(b.from * safeScale);
+    const end = Math.max(from + 2, Math.round(b.end * safeScale));
+    const words: ResolvedNarrationWord[] = b.words.map((w) => {
+      const wFrom = Math.round(w.from * safeScale);
+      const wEnd = Math.max(wFrom + 1, Math.round(w.end * safeScale));
+      return { text: w.text, from: wFrom, end: wEnd };
+    });
+
+    const resolved: ResolvedNarrationBeat = {
+      id: b.id,
+      text: b.text,
+      from,
+      end,
+      durationInFrames: end - from,
+      highlight: b.highlight,
+      speaker: b.speaker,
+      words,
+    };
+
+    beats.push(resolved);
+    byId[b.id] = resolved;
+  }
+
+  const totalDurationInFrames =
+    beats.length > 0 ? beats[beats.length - 1].end : script.totalDurationInFrames;
+
+  const getActiveBeat = (
+    frame: number,
+    speaker?: string
+  ): ResolvedNarrationBeat | null => {
+    for (let i = 0; i < beats.length; i++) {
+      const b = beats[i];
+      if (frame >= b.from && frame <= b.end) {
+        if (!speaker || !b.speaker || b.speaker === speaker) {
+          return b;
+        }
+      }
+    }
+    return null;
+  };
+
+  return {
+    fps: script.fps,
+    playbackRate: script.playbackRate,
+    totalDurationInFrames,
+    beats,
+    byId,
+    getActiveBeat,
+    isSpeakingAt: (frame: number, speaker?: string) =>
+      getActiveBeat(frame, speaker) !== null,
+  };
+};
+
 /* ============================================================================
    ۴. همگام‌سازی خودکار طول کامپوزیشن با فایل صوتی لوکال (calculateMetadata)
 ============================================================================ */
@@ -456,15 +527,17 @@ export interface AutoDurationMetadataOptions {
   readonly audioSrc?: string;
   /** مکث کوتاه پایان ویدیو بعد از اتمام نریشن (پیش‌فرض 0.6 ثانیه) */
   readonly tailPaddingSec?: number;
-  /** اگر false باشد، ویدیو را کوتاه‌تر از defaultDurationInFrames نمی‌کند (پیش‌فرض true) */
+  /** اگر false باشد، ویدیو دقیقاً با طول نریشن (چه کوتاه‌تر چه بلندتر) هماهنگ می‌شود */
   readonly keepMinimumDuration?: boolean;
+  /** حداقل مجاز طول ویدیو به فریم وقتی keepMinimumDuration=false است (پیش‌فرض 180 فریم) */
+  readonly minDurationFrames?: number;
 }
 
 /**
  * ساخت خودکار تابع `calculateMetadata` برای Remotion `<Composition>`:
  * - در AI Studio (فایل صوتی سایلنت موقت): دقیقاً `defaultDurationInFrames` را برمی‌گرداند.
  * - روی کامپیوتر شخصی با فایل صوتی واقعی: مدت دقیق صدا را با `getAudioData` می‌خواند
- *   و در صورت طولانی‌تر بودن نریشن، طول کل رندر را خودکار افزایش می‌دهد تا آخر صدا قطع نشود.
+ *   و طول کل کامپوزیشن را دقیقاً با فایل نریشن شما هماهنگ می‌کند.
  */
 export function createAutoDurationMetadata(
   options: AutoDurationMetadataOptions
@@ -474,7 +547,8 @@ export function createAutoDurationMetadata(
     fps,
     audioSrc,
     tailPaddingSec = 0.6,
-    keepMinimumDuration = true,
+    keepMinimumDuration = false,
+    minDurationFrames = 180,
   } = options;
 
   return async () => {
@@ -483,13 +557,15 @@ export function createAutoDurationMetadata(
     }
     try {
       const data = await getAudioData(audioSrc);
-      if (!isAudioBufferNonSilent(data)) {
+      const isRealRecording =
+        isAudioBufferNonSilent(data) || data.durationInSeconds > 1.8;
+      if (!isRealRecording) {
         return { durationInFrames: defaultDurationInFrames };
       }
       const audioFrames = Math.ceil((data.durationInSeconds + tailPaddingSec) * fps);
       const durationInFrames = keepMinimumDuration
         ? Math.max(defaultDurationInFrames, audioFrames)
-        : Math.max(30, audioFrames);
+        : Math.max(minDurationFrames, audioFrames);
       return { durationInFrames };
     } catch {
       return { durationInFrames: defaultDurationInFrames };

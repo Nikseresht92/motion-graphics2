@@ -34,25 +34,36 @@ import type { SceneAudioProps } from './Scene1HookFiveMin';
  * بخش اول (۰ تا ۶۶): ایجاد کنجکاوی «راستی، این رفیق روزهای شلوغ اسمش چیه؟»
  * بخش دوم (۶۶ تا ۱۹۲): رونمایی استودیویی با ProductPackshot، Calloutهای فنی و جمع‌بندی صمیمی.
  */
-export const Scene5ProductReveal: React.FC<SceneAudioProps> = ({ audioSrc }) => {
+export const Scene5ProductReveal: React.FC<SceneAudioProps> = ({
+  audioSrc,
+  sceneStart,
+  sceneDuration,
+  script,
+}) => {
   const frame = useCurrentFrame();
   const { width, height, fps } = useVideoConfig();
 
-  const sceneStart = R50I_STORYBOARD.byId.productReveal.from;
+  const baseScene = R50I_STORYBOARD.byId.productReveal;
+  const activeStart = sceneStart ?? baseScene.from;
+  const activeDuration = sceneDuration ?? baseScene.durationInFrames;
+  const timeScale = activeDuration / baseScene.durationInFrames;
+  const tFrame = frame / timeScale;
+  const sFrame = (f: number) => Math.round(f * timeScale);
+
   const lipSync = useSmartLipSync({
-    script: R50I_NARRATION,
+    script: script ?? R50I_NARRATION,
     audioSrc,
     speaker: 'hero',
-    syncOffsetFrames: -sceneStart,
+    syncOffsetFrames: -activeStart,
     seed: 505,
   });
 
-  const teasePop = springPreset(frame, fps, 6, 'smooth');
-  const teaseFade = 1 - rangeMap(frame, 58, 70, 0, 1);
+  const teasePop = springPreset(frame, fps, sFrame(6), 'smooth');
+  const teaseFade = 1 - rangeMap(tFrame, 58, 70, 0, 1);
 
-  // لحظه رونمایی اسم برند و محصول (26.6s -> فریم ۶۶ محلی)
-  const revealPop = springPreset(frame, fps, 66, 'pop');
-  const heroWavePop = springPreset(frame, fps, 112, 'snappy');
+  // لحظه رونمایی اسم برند و محصول
+  const revealPop = springPreset(frame, fps, sFrame(66), 'pop');
+  const heroWavePop = springPreset(frame, fps, sFrame(112), 'snappy');
   const wavePose = createWavePose(frame, { fps, seed: 505, speed: 0.34 });
 
   return (
@@ -126,8 +137,8 @@ export const Scene5ProductReveal: React.FC<SceneAudioProps> = ({ audioSrc }) => 
         </div>
       ) : null}
 
-      {/* هدر برند پس از رونمایی (فریم ۶۶ به بعد) */}
-      {frame >= 62 ? (
+      {/* هدر برند پس از رونمایی */}
+      {tFrame >= 62 ? (
         <div
           style={{
             position: 'absolute',
@@ -264,7 +275,7 @@ export const Scene5ProductReveal: React.FC<SceneAudioProps> = ({ audioSrc }) => 
             borderRadius={0}
             cutoutDropShadow
           >
-            {frame >= 66 ? (
+            {tFrame >= 66 ? (
               <>
                 <ProductCallout
                   anchorX={0.63}
@@ -274,7 +285,7 @@ export const Scene5ProductReveal: React.FC<SceneAudioProps> = ({ audioSrc }) => 
                   title="حذف نویز ANC"
                   detail="آرامش وسط شلوغی"
                   accentColor="#38BDF8"
-                  delay={62}
+                  delay={sFrame(62)}
                   align="left"
                 />
                 <ProductCallout
@@ -285,7 +296,7 @@ export const Scene5ProductReveal: React.FC<SceneAudioProps> = ({ audioSrc }) => 
                   title="کوچیک و خوش‌دست"
                   detail="رفیق روزهای شلوغ"
                   accentColor="#FBBF24"
-                  delay={74}
+                  delay={sFrame(74)}
                   align="right"
                 />
               </>
@@ -295,7 +306,7 @@ export const Scene5ProductReveal: React.FC<SceneAudioProps> = ({ audioSrc }) => 
       </AdaptiveMotionBlur>
 
       {/* شخصیت اصلی خوشحال در گوشه پایین (بدون کارت متنی تکراری برای جلوگیری از تداخل با زیرنویس) */}
-      {frame >= 110 ? (
+      {tFrame >= 110 ? (
         <svg
           width={width}
           height={height}
@@ -330,7 +341,7 @@ export const Scene5ProductReveal: React.FC<SceneAudioProps> = ({ audioSrc }) => 
 
       {/* موج نوری لحظه رونمایی محصول */}
       <LightShockwave
-        triggerFrame={66}
+        triggerFrame={sFrame(66)}
         durationInFrames={26}
         color="#38BDF8"
         x={540}

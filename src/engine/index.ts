@@ -67,6 +67,7 @@ export {
 export {
   beatProgress,
   defineStoryboard,
+  scaleStoryboard,
   useResolvedQuality,
 } from './core/timeline';
 export type {
@@ -224,6 +225,7 @@ export {
   computeTextLipSync,
   createAutoDurationMetadata,
   defineNarrationScript,
+  scaleNarrationScript,
   useSmartLipSync,
 } from './audio/narration';
 export type {

@@ -27,32 +27,43 @@ import type { SceneAudioProps } from './Scene1HookFiveMin';
  * بخش اول: حباب خیال کوهستان آرام و چمدان فرار.
  * بخش دوم (فریم ۹۰): انفجار ایده با لامپ روشن، خط خوردن چمدان فرار و تغییر حس به لبخند مطمئن.
  */
-export const Scene3PeaceTwist: React.FC<SceneAudioProps> = ({ audioSrc }) => {
+export const Scene3PeaceTwist: React.FC<SceneAudioProps> = ({
+  audioSrc,
+  sceneStart,
+  sceneDuration,
+  script,
+}) => {
   const frame = useCurrentFrame();
   const { width, height, fps } = useVideoConfig();
 
-  const sceneStart = R50I_STORYBOARD.byId.peaceTwist.from;
+  const baseScene = R50I_STORYBOARD.byId.peaceTwist;
+  const activeStart = sceneStart ?? baseScene.from;
+  const activeDuration = sceneDuration ?? baseScene.durationInFrames;
+  const timeScale = activeDuration / baseScene.durationInFrames;
+  const tFrame = frame / timeScale;
+  const sFrame = (f: number) => Math.round(f * timeScale);
+
   const lipSync = useSmartLipSync({
-    script: R50I_NARRATION,
+    script: script ?? R50I_NARRATION,
     audioSrc,
     speaker: 'hero',
-    syncOffsetFrames: -sceneStart,
+    syncOffsetFrames: -activeStart,
     seed: 303,
   });
 
-  // نقطه چرخش داستان: فریم ۹۰ («ولی صبر کن...»)
-  const twistT = rangeMap(frame, 88, 108, 0, 1, 'cinematic');
-  const bulbPop = springPreset(frame, fps, 90, 'pop');
-  const cancelStampPop = springPreset(frame, fps, 128, 'snappy');
-  const thoughtPop = springPreset(frame, fps, 10, 'smooth');
-  const thoughtFade = 1 - rangeMap(frame, 86, 102, 0, 1);
+  // نقطه چرخش داستان: («ولی صبر کن...»)
+  const twistT = rangeMap(tFrame, 88, 108, 0, 1, 'cinematic');
+  const bulbPop = springPreset(frame, fps, sFrame(90), 'pop');
+  const cancelStampPop = springPreset(frame, fps, sFrame(128), 'snappy');
+  const thoughtPop = springPreset(frame, fps, sFrame(10), 'smooth');
+  const thoughtFade = 1 - rangeMap(tFrame, 86, 102, 0, 1);
 
   const thinkPose = createThinkPose(frame, { fps, seed: 303 });
   const pointPose = createPointPose(frame, { fps, seed: 303 });
   const heroPose = blendHumanPose(thinkPose, pointPose, twistT);
 
-  const heroExpression = frame < 92 ? 'sad' : frame < 118 ? 'surprised' : 'happy';
-  const suitcaseExitX = rangeMap(frame, 146, 178, 0, -280, 'cinematic');
+  const heroExpression = tFrame < 92 ? 'sad' : tFrame < 118 ? 'surprised' : 'happy';
+  const suitcaseExitX = rangeMap(tFrame, 146, 178, 0, -280, 'cinematic');
 
   return (
     <AbsoluteFill>
@@ -61,10 +72,10 @@ export const Scene3PeaceTwist: React.FC<SceneAudioProps> = ({ audioSrc }) => {
         zoomTo={1.0}
         panYFrom={-10}
         panYTo={0}
-        durationInFrames={180}
+        durationInFrames={activeDuration}
         handheld={0.16}
         handheldSeed={33}
-        impacts={[{ frame: 91, intensity: 0.55 }]}
+        impacts={[{ frame: sFrame(91), intensity: 0.55 }]}
       >
         <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`}>
           <defs>
@@ -162,7 +173,7 @@ export const Scene3PeaceTwist: React.FC<SceneAudioProps> = ({ audioSrc }) => {
           ) : null}
 
           {/* لامپ ایده در لحظه «ولی صبر کن...» */}
-          {frame >= 88 ? (
+          {tFrame >= 88 ? (
             <IdeaLightbulb
               x={540}
               y={545}
@@ -238,8 +249,8 @@ export const Scene3PeaceTwist: React.FC<SceneAudioProps> = ({ audioSrc }) => {
             expression={heroExpression}
             lipSync={lipSync}
             faceOverrides={{
-              pupilX: frame < 92 ? 0 : -0.35,
-              pupilY: frame < 92 ? -0.45 : -0.1,
+              pupilX: tFrame < 92 ? 0 : -0.35,
+              pupilY: tFrame < 92 ? -0.45 : -0.1,
             }}
             rimLightColor="#FEF08A"
             rimLightIntensity={bulbPop * 0.85}
@@ -249,9 +260,9 @@ export const Scene3PeaceTwist: React.FC<SceneAudioProps> = ({ audioSrc }) => {
         </svg>
       </CameraRig>
 
-      {/* موج نوری انفجار ایده در فریم ۹۰ */}
+      {/* موج نوری انفجار ایده */}
       <LightShockwave
-        triggerFrame={90}
+        triggerFrame={sFrame(90)}
         durationInFrames={26}
         color="#FEF08A"
         x={540}
@@ -260,7 +271,7 @@ export const Scene3PeaceTwist: React.FC<SceneAudioProps> = ({ audioSrc }) => {
       />
 
       {/* نشانه گرافیکی کوتاه لحظه ایده (بدون تکرار جمله زیرنویس) */}
-      {frame >= 92 ? (
+      {tFrame >= 92 ? (
         <div
           style={{
             position: 'absolute',

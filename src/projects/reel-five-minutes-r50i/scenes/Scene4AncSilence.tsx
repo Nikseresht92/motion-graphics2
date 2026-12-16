@@ -30,23 +30,34 @@ import type { SceneAudioProps } from './Scene1HookFiveMin';
  * صحنه ۴: «یه هدفون بذار، موزیک موردعلاقه‌تو پخش کن و از قابلیت حذف نویزش کمک بگیر تا صدای مزاحم اطراف کمتر بشه.»
  * گسترش حباب سکوت ANC دور شخصیت اصلی، خنثی‌شدن امواج مزاحم (Anti-Phase)، نت‌های موسیقی و افت دسی‌بل به ۲۴!
  */
-export const Scene4AncSilence: React.FC<SceneAudioProps> = ({ audioSrc }) => {
+export const Scene4AncSilence: React.FC<SceneAudioProps> = ({
+  audioSrc,
+  sceneStart,
+  sceneDuration,
+  script,
+}) => {
   const frame = useCurrentFrame();
   const { width, height, fps } = useVideoConfig();
 
-  const sceneStart = R50I_STORYBOARD.byId.ancSilence.from;
+  const baseScene = R50I_STORYBOARD.byId.ancSilence;
+  const activeStart = sceneStart ?? baseScene.from;
+  const activeDuration = sceneDuration ?? baseScene.durationInFrames;
+  const timeScale = activeDuration / baseScene.durationInFrames;
+  const tFrame = frame / timeScale;
+  const sFrame = (f: number) => Math.round(f * timeScale);
+
   const lipSync = useSmartLipSync({
-    script: R50I_NARRATION,
+    script: script ?? R50I_NARRATION,
     audioSrc,
     speaker: 'hero',
-    syncOffsetFrames: -sceneStart,
+    syncOffsetFrames: -activeStart,
     seed: 404,
   });
 
-  // فعال شدن حباب ANC از فریم ۴۲ به بعد
-  const ancPop = springPreset(frame, fps, 42, 'cinematic');
-  const cancelProgress = rangeMap(frame, 44, 112, 0, 1, 'cinematic');
-  const musicOpacity = rangeMap(frame, 30, 62, 0, 1);
+  // فعال شدن حباب ANC همگام با گذاشتن هدفون
+  const ancPop = springPreset(frame, fps, sFrame(42), 'cinematic');
+  const cancelProgress = rangeMap(tFrame, 44, 112, 0, 1, 'cinematic');
+  const musicOpacity = rangeMap(tFrame, 30, 62, 0, 1);
 
   // دسی‌بل از ۹۶ شلوغی به ۲۴ آرامش واقعی سقوط می‌کند
   const dbValue = 96 - cancelProgress * 72 + Math.sin(frame * 0.22) * (1 - cancelProgress * 0.8) * 2;
@@ -56,7 +67,7 @@ export const Scene4AncSilence: React.FC<SceneAudioProps> = ({ audioSrc }) => {
   const chillIdle = createIdlePose(frame, { fps, seed: 404 });
   const rhythmSway = Math.sin(frame * 0.16) * 5 * ancPop;
   const pose = {
-    ...blendHumanPose(putOnPose, chillIdle, rangeMap(frame, 28, 56, 0, 1, 'easeInOut')),
+    ...blendHumanPose(putOnPose, chillIdle, rangeMap(tFrame, 28, 56, 0, 1, 'easeInOut')),
     headTilt: chillIdle.headTilt + rhythmSway,
     torsoLean: chillIdle.torsoLean + rhythmSway * 0.4,
   };
@@ -72,7 +83,7 @@ export const Scene4AncSilence: React.FC<SceneAudioProps> = ({ audioSrc }) => {
         zoomTo={1.06}
         panYFrom={0}
         panYTo={-18}
-        durationInFrames={174}
+        durationInFrames={activeDuration}
         handheld={0.12}
         handheldSeed={44}
       >
@@ -217,10 +228,10 @@ export const Scene4AncSilence: React.FC<SceneAudioProps> = ({ audioSrc }) => {
             fps={fps}
             seed={404}
             pose={pose}
-            expression={frame > 54 ? 'bliss' : 'happy'}
+            expression={tFrame > 54 ? 'bliss' : 'happy'}
             lipSync={lipSync}
             faceOverrides={{ pupilX: 0, pupilY: -0.1 }}
-            wearingEarbuds={frame >= 18}
+            wearingEarbuds={tFrame >= 18}
             earbudColor="#38BDF8"
             rimLightColor="#38BDF8"
             rimLightIntensity={ancPop * 0.85}
@@ -262,7 +273,7 @@ export const Scene4AncSilence: React.FC<SceneAudioProps> = ({ audioSrc }) => {
 
       {/* موج باز شدن سپر حذف نویز */}
       <LightShockwave
-        triggerFrame={42}
+        triggerFrame={sFrame(42)}
         durationInFrames={28}
         color="#38BDF8"
         x={bubbleCenterX}

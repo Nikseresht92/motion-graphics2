@@ -35,23 +35,34 @@ import type { SceneAudioProps } from './Scene1HookFiveMin';
  * ۲) مکالمه بلند با تلفن از راست (کاراکتر دوم با گوشی در دست)
  * ۳) پنجره خیابان و مسابقه بوق ماشین‌ها از بالا
  */
-export const Scene2SensoryChaos: React.FC<SceneAudioProps> = ({ audioSrc }) => {
+export const Scene2SensoryChaos: React.FC<SceneAudioProps> = ({
+  audioSrc,
+  sceneStart,
+  sceneDuration,
+  script,
+}) => {
   const frame = useCurrentFrame();
   const { width, height, fps } = useVideoConfig();
 
-  const sceneStart = R50I_STORYBOARD.byId.sensoryChaos.from;
+  const baseScene = R50I_STORYBOARD.byId.sensoryChaos;
+  const activeStart = sceneStart ?? baseScene.from;
+  const activeDuration = sceneDuration ?? baseScene.durationInFrames;
+  const timeScale = activeDuration / baseScene.durationInFrames;
+  const tFrame = frame / timeScale;
+  const sFrame = (f: number) => Math.round(f * timeScale);
+
   const lipSync = useSmartLipSync({
-    script: R50I_NARRATION,
+    script: script ?? R50I_NARRATION,
     audioSrc,
     speaker: 'hero',
-    syncOffsetFrames: -sceneStart,
+    syncOffsetFrames: -activeStart,
     seed: 202,
   });
 
   // ورود پلکانی ۳ منبع سر و صدا هم‌زمان با جملات نریشن
-  const tvEnter = springPreset(frame, fps, 6, 'pop'); // 5.0s: تلویزیون رو کم کن!
-  const phoneEnter = springPreset(frame, fps, 60, 'snappy'); // 6.8s: اون یکی با تلفن...
-  const trafficEnter = springPreset(frame, fps, 152, 'pop'); // 9.9s: ماشین‌ها مسابقه بوق...
+  const tvEnter = springPreset(frame, fps, sFrame(6), 'pop');
+  const phoneEnter = springPreset(frame, fps, sFrame(60), 'snappy');
+  const trafficEnter = springPreset(frame, fps, sFrame(152), 'pop');
 
   // دسی‌بل زنده با هر منبع نویز جدید بالاتر می‌رود
   const dbValue =
@@ -65,7 +76,7 @@ export const Scene2SensoryChaos: React.FC<SceneAudioProps> = ({ audioSrc }) => {
   const heroShakeX = Math.sin(frame * 1.9) * (3 + chaosLevel * 5.5);
   const heroShakeY = Math.cos(frame * 1.5) * (1.5 + chaosLevel * 2.5);
 
-  const coverEarsMix = rangeMap(frame, 44, 74, 0, 1, 'cinematic');
+  const coverEarsMix = rangeMap(tFrame, 44, 74, 0, 1, 'cinematic');
   const heroPose = blendHumanPose(
     createSurprisedPose(frame, { fps, seed: 202 }),
     createCoverEarsPose(frame, { fps, seed: 202, intensity: 0.7 + chaosLevel * 0.45 }),
@@ -78,7 +89,7 @@ export const Scene2SensoryChaos: React.FC<SceneAudioProps> = ({ audioSrc }) => {
   );
 
   // حرکت ماشین‌های مسابقه‌دهنده در قاب پنجره خیابان
-  const trafficFrames = Math.max(0, frame - 152);
+  const trafficFrames = Math.max(0, frame - sFrame(152));
   const car1X = 160 + ((trafficFrames * 8.5) % 920);
   const car2X = 940 - ((trafficFrames * 7.2) % 920);
 
@@ -88,22 +99,22 @@ export const Scene2SensoryChaos: React.FC<SceneAudioProps> = ({ audioSrc }) => {
         <CameraRig
           keyframes={[
             { frame: 0, zoom: 1.08, panX: 40, panY: 0, easing: 'cinematic' },
-            { frame: 16, zoom: 1.24, panX: 165, panY: -10, rotate: -1.2, easing: 'dramatic' },
-            { frame: 54, zoom: 1.22, panX: 150, panY: -10, rotate: -0.8, easing: 'easeInOut' },
-            { frame: 72, zoom: 1.24, panX: -155, panY: -20, rotate: 1.3, easing: 'dramatic' },
-            { frame: 142, zoom: 1.2, panX: -135, panY: -18, rotate: 0.8, easing: 'easeInOut' },
-            { frame: 162, zoom: 1.24, panX: 0, panY: 235, rotate: -0.9, easing: 'dramatic' },
-            { frame: 196, zoom: 1.2, panX: 0, panY: 215, rotate: 0, easing: 'easeInOut' },
-            { frame: 216, zoom: 0.98, panX: 0, panY: 0, rotate: 0, easing: 'cinematic' },
-            { frame: 234, zoom: 1.02, panX: 0, panY: -8, rotate: 0, easing: 'linear' },
+            { frame: sFrame(16), zoom: 1.24, panX: 165, panY: -10, rotate: -1.2, easing: 'dramatic' },
+            { frame: sFrame(54), zoom: 1.22, panX: 150, panY: -10, rotate: -0.8, easing: 'easeInOut' },
+            { frame: sFrame(72), zoom: 1.24, panX: -155, panY: -20, rotate: 1.3, easing: 'dramatic' },
+            { frame: sFrame(142), zoom: 1.2, panX: -135, panY: -18, rotate: 0.8, easing: 'easeInOut' },
+            { frame: sFrame(162), zoom: 1.24, panX: 0, panY: 235, rotate: -0.9, easing: 'dramatic' },
+            { frame: sFrame(196), zoom: 1.2, panX: 0, panY: 215, rotate: 0, easing: 'easeInOut' },
+            { frame: sFrame(216), zoom: 0.98, panX: 0, panY: 0, rotate: 0, easing: 'cinematic' },
+            { frame: activeDuration, zoom: 1.02, panX: 0, panY: -8, rotate: 0, easing: 'linear' },
           ]}
-          durationInFrames={234}
+          durationInFrames={activeDuration}
           handheld={0.32 + chaosLevel * 0.45}
           handheldSeed={22}
           impacts={[
-            { frame: 8, intensity: 0.65 },
-            { frame: 64, intensity: 0.72 },
-            { frame: 156, intensity: 0.85 },
+            { frame: sFrame(8), intensity: 0.65 },
+            { frame: sFrame(64), intensity: 0.72 },
+            { frame: sFrame(156), intensity: 0.85 },
           ]}
         >
         <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`}>
@@ -307,11 +318,11 @@ export const Scene2SensoryChaos: React.FC<SceneAudioProps> = ({ audioSrc }) => {
             fps={fps}
             seed={202}
             pose={heroPose}
-            expression={frame > 152 ? 'angry' : 'surprised'}
+            expression={tFrame > 152 ? 'angry' : 'surprised'}
             lipSync={lipSync}
             faceOverrides={{
-              pupilX: frame < 60 ? -0.55 : frame < 152 ? 0.55 : 0,
-              pupilY: frame > 152 ? -0.55 : 0,
+              pupilX: tFrame < 60 ? -0.55 : tFrame < 152 ? 0.55 : 0,
+              pupilY: tFrame > 152 ? -0.55 : 0,
             }}
             rimLightColor="#F43F5E"
             rimLightIntensity={0.45 + chaosLevel * 0.45}
@@ -368,9 +379,9 @@ export const Scene2SensoryChaos: React.FC<SceneAudioProps> = ({ audioSrc }) => {
           boxShadow: '0 10px 24px rgba(2, 6, 23, 0.5)',
         }}
       >
-        {frame < 60
+        {tFrame < 60
           ? '۱. صدای تلویزیون!'
-          : frame < 152
+          : tFrame < 152
             ? '۲. فریاد پشت تلفن!'
             : '۳. مسابقه بوق خیابان!'}
       </div>

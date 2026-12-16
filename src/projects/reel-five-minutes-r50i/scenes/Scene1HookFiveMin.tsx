@@ -12,6 +12,7 @@ import {
   springPreset,
   useSmartLipSync,
   withAlpha,
+  type NarrationScript,
 } from '../../../engine';
 import { WallCountdownClock } from '../props/StoryProps';
 import {
@@ -22,28 +23,45 @@ import {
 
 export interface SceneAudioProps {
   audioSrc?: string;
+  /** فریم شروع واقعی این صحنه بعد از مقیاس‌دهی خودکار با طول voiceover */
+  sceneStart?: number;
+  /** طول واقعی این صحنه بعد از مقیاس‌دهی خودکار با طول voiceover */
+  sceneDuration?: number;
+  /** اسکریپت مقیاس‌یافته نریشن */
+  script?: NarrationScript;
 }
 
 /**
  * صحنه ۱: «فقط پنج دقیقه...! پنج دقیقه می‌خوام هیچ‌کس باهام کار نداشته باشه!»
  * فضای گرم خانه، ساعت ۵ دقیقه‌ای تپنده، شخصیت اصلی با لیوان قهوه که از خستگی به کلافگی می‌رسد.
  */
-export const Scene1HookFiveMin: React.FC<SceneAudioProps> = ({ audioSrc }) => {
+export const Scene1HookFiveMin: React.FC<SceneAudioProps> = ({
+  audioSrc,
+  sceneStart,
+  sceneDuration,
+  script,
+}) => {
   const frame = useCurrentFrame();
   const { width, height, fps } = useVideoConfig();
 
-  const sceneStart = R50I_STORYBOARD.byId.fiveMinutesHook.from;
+  const baseScene = R50I_STORYBOARD.byId.fiveMinutesHook;
+  const activeStart = sceneStart ?? baseScene.from;
+  const activeDuration = sceneDuration ?? baseScene.durationInFrames;
+  const timeScale = activeDuration / baseScene.durationInFrames;
+  const tFrame = frame / timeScale;
+  const sFrame = (f: number) => Math.round(f * timeScale);
+
   const lipSync = useSmartLipSync({
-    script: R50I_NARRATION,
+    script: script ?? R50I_NARRATION,
     audioSrc,
     speaker: 'hero',
-    syncOffsetFrames: -sceneStart,
+    syncOffsetFrames: -activeStart,
     seed: 101,
   });
 
   // تنش از جمله دوم («هیچ‌کس باهام کار نداشته باشه!») بالا می‌رود
-  const stress = rangeMap(frame, 52, 92, 0, 1, 'cinematic');
-  const titlePop = springPreset(frame, fps, 6, 'pop');
+  const stress = rangeMap(tFrame, 52, 92, 0, 1, 'cinematic');
+  const titlePop = springPreset(frame, fps, sFrame(6), 'pop');
   const lampSwing = Math.sin(frame * 0.05) * 4.5;
 
   const baseIdle = createIdlePose(frame, { fps, seed: 101 });
@@ -51,11 +69,11 @@ export const Scene1HookFiveMin: React.FC<SceneAudioProps> = ({ audioSrc }) => {
   const stressedPose = createSurprisedPose(frame, { fps, seed: 101 });
 
   const pose =
-    frame < 56
-      ? blendHumanPose(baseIdle, tiredThink, rangeMap(frame, 18, 48, 0.25, 0.7))
-      : blendHumanPose(tiredThink, stressedPose, rangeMap(frame, 56, 82, 0, 0.85, 'dramatic'));
+    tFrame < 56
+      ? blendHumanPose(baseIdle, tiredThink, rangeMap(tFrame, 18, 48, 0.25, 0.7))
+      : blendHumanPose(tiredThink, stressedPose, rangeMap(tFrame, 56, 82, 0, 0.85, 'dramatic'));
 
-  const heroExpression = frame < 58 ? 'sad' : 'angry';
+  const heroExpression = tFrame < 58 ? 'sad' : 'angry';
   const stressShake = stress > 0.4 ? Math.sin(frame * 1.8) * stress * 3.5 : 0;
 
   return (
@@ -65,10 +83,10 @@ export const Scene1HookFiveMin: React.FC<SceneAudioProps> = ({ audioSrc }) => {
         zoomTo={1.1}
         panYFrom={0}
         panYTo={-26}
-        durationInFrames={144}
+        durationInFrames={activeDuration}
         handheld={0.18 + stress * 0.25}
         handheldSeed={7}
-        impacts={[{ frame: 66, intensity: 0.48 }]}
+        impacts={[{ frame: sFrame(66), intensity: 0.48 }]}
       >
         <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`}>
           <defs>
@@ -133,10 +151,10 @@ export const Scene1HookFiveMin: React.FC<SceneAudioProps> = ({ audioSrc }) => {
             expression={heroExpression}
             lipSync={lipSync}
             faceOverrides={{
-              pupilX: frame < 58 ? -0.2 : 0.25,
-              pupilY: frame < 58 ? 0.15 : -0.15,
+              pupilX: tFrame < 58 ? -0.2 : 0.25,
+              pupilY: tFrame < 58 ? 0.15 : -0.15,
             }}
-            heldProp={frame < 62 ? 'coffee' : 'none'}
+            heldProp={tFrame < 62 ? 'coffee' : 'none'}
             autoBlink
             appearance={HERO_APPEARANCE}
           />
