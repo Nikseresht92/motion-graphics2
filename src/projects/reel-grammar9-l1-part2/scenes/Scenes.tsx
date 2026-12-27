@@ -364,7 +364,7 @@ export const SceneRecap7: React.FC = () => {
 /** جمله‌ی کامل که داخل خودش مخفف می‌شود؛ عرض کارت ثابت، حرف نرم حذف می‌شود. */
 const SentenceTransform: React.FC<{
   g: number; at: number; pronoun: string; verb: string; tail: string; fa: string; size?: number; noun?: boolean;
-}> = ({ g, at, pronoun, verb, tail, fa, size = 92, noun = false }) => {
+}> = ({ g, at, pronoun, verb, tail, fa, size = 92 }) => {
   const del = clamp01(seg(g, at + 6, at + 20));
   const apo = clamp01(seg(g, at + 23, at + 32));
   const join = clamp01(seg(g, at + 24, at + 38));

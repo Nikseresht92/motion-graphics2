@@ -53,7 +53,7 @@ const Title: React.FC<{ text: string; from?: number }> = ({ text, from = 0 }) =>
   const frame = useCurrentFrame();
   return (
   <div style={{ position: 'absolute', top: 292 - (1 - seg(frame, from, from + 14)) * 46, right: 186, opacity: seg(frame, from, from + 10), maxWidth: 820, transform: `rotate(-2deg)`, direction: 'rtl', fontFamily: FONT, fontSize: Math.min(96, Math.floor(740 / Math.max(1, text.length * 0.54))), lineHeight: 1.22, fontWeight: 900, color: INK, background: '#fff', border: `9px solid ${INK}`, borderRadius: 36, padding: '8px 48px 16px', boxShadow: `14px 14px 0 ${CORAL}`, whiteSpace: 'nowrap', zIndex: 30 }}>{text}</div>); };
-const _Classroom: React.FC = () => {
+const Classroom: React.FC = () => {
   const frame = useCurrentFrame();
   return (<Svg>
   <rect x={44} y={392} width={848} height={348} rx={38} fill="#123B2A" stroke="#8A5A2B" strokeWidth={18} />
@@ -492,6 +492,6 @@ export const ScenePart6: React.FC = () => {
       {g>=B.close3 && <Chip text="می‌بینمت!" y={1345} bg={PINK} scale={pop(g,B.close3+5)}/>}</>}
   </AbsoluteFill>;
 };
-void _Classroom; void _Wave; void _Rain; void Floaters;
+void Classroom; void _Wave; void _Rain; void Floaters;
 
 void MorphTrap;
