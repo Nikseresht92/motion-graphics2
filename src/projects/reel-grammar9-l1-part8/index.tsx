@@ -1,6 +1,6 @@
 import React from 'react';
 import { AbsoluteFill, Audio, Sequence, continueRender, delayRender, useCurrentFrame } from 'remotion';
-import { AudioMixer, CinemaEngine, createTheme } from '../../engine';
+import { AudioMixer, CinemaEngine, SceneTransition, createTheme } from '../../engine';
 import voiceoverAudio from './voiceover.wav';
 import bgmAudio from './bgm-extended.mp3';
 import andikaBold from './assets/Andika-Bold.ttf';
@@ -18,7 +18,7 @@ Promise.all([
   })
   .catch(() => continueRender(fontHandle));
 import { ScenePart8 } from './scenes/Scenes';
-import { G9P8_SCENES, G9P8_SUBTITLES, G9P8_VIDEO_CONFIG } from './storyboard';
+import { G9P8_BEATS, G9P8_SCENES, G9P8_SUBTITLES, G9P8_VIDEO_CONFIG } from './storyboard';
 // صدای یکپارچه نهایی؛ زیرنویس و موشن از onset صدای نهایی هم‌زمان شده‌اند.
 
 const G9_THEME = createTheme('cosmicIndigo', {
@@ -64,28 +64,147 @@ const renderSubtitle=(text:string)=>{
       :<span key={i} dir="rtl">{g.text}</span>)}
   </span>;
 };
-/* زیرنویس داخل ناحیه امن اینستاگرام: لبه پایین ۲۹۲ پیکسل از پایین قاب (پایین‌تر از
-   نسخه قبل، هنوز بالای کپشن/نام کاربری) و لبه راست ~۸۹۰، چپ ریل اکشن؛
-   تکه‌بندی معنایی و زمان هر تکه از onset کلمه‌ای صدای واقعی در storyboard می‌آید. */
+/* زیرنویس داخل ناحیه امن اینستاگرام و دقیقاً هم‌محور با کارت‌ها (CX = 430):
+   لبه پایین ۳۴۰ پیکسل از پایین قاب؛ هر تکه با حرکت نرم بالا-آمدن وارد می‌شود. */
 const Subtitles: React.FC = () => {
   const frame = useCurrentFrame();
-  const sec = frame / G9P8_VIDEO_CONFIG.fps;
+  const fps = G9P8_VIDEO_CONFIG.fps;
+  const sec = frame / fps;
   const line = G9P8_SUBTITLES.find((l) => sec >= l.startSec && sec < l.endSec);
   if (!line) return null;
-  const chunks=line.chunks.length?line.chunks:[line.text];
-  let shown=chunks[0];
-  chunks.forEach((c,i)=>{if(sec>=(line.chunkStarts[i]??line.startSec))shown=c;});
+  const chunks = line.chunks.length ? line.chunks : [line.text];
+  let shown = chunks[0];
+  let chunkStartSec = line.chunkStarts[0] ?? line.startSec;
+  chunks.forEach((c, i) => {
+    const start = line.chunkStarts[i] ?? line.startSec;
+    if (sec >= start) {
+      shown = c;
+      chunkStartSec = start;
+    }
+  });
+  const age = Math.max(0, (sec - chunkStartSec) * fps);
+  const t = Math.min(1, age / 7);
+  const easeOut = 1 - Math.pow(1 - t, 3);
   return (
-    <div style={{position:'absolute',left:30,right:170,bottom:340,display:'flex',justifyContent:'center',pointerEvents:'none',zIndex:80}}>
-      <div dir="rtl" style={{width:720,maxWidth:720,boxSizing:'border-box',textAlign:'center',fontFamily:"'Vazirmatn',system-ui,sans-serif",fontSize:46,fontWeight:900,lineHeight:1.35,color:'#fff',background:'rgba(6,10,20,.88)',border:'2px solid rgba(255,255,255,.25)',borderRadius:22,padding:'8px 24px',minHeight:122,display:'flex',alignItems:'center',justifyContent:'center'}}>
-        {renderSubtitle(shown)}
+    <div
+      style={{
+        position: 'absolute',
+        left: 430,
+        bottom: 340,
+        width: 720,
+        transform: 'translateX(-50%)',
+        display: 'flex',
+        justifyContent: 'center',
+        pointerEvents: 'none',
+        zIndex: 80,
+      }}
+    >
+      <div
+        dir="rtl"
+        style={{
+          width: 720,
+          maxWidth: 720,
+          boxSizing: 'border-box',
+          textAlign: 'center',
+          fontFamily: "'Vazirmatn',system-ui,sans-serif",
+          fontSize: 45,
+          fontWeight: 900,
+          lineHeight: 1.35,
+          color: '#FFFFFF',
+          background: 'rgba(10, 20, 38, 0.9)',
+          border: '3px solid rgba(255,255,255,0.28)',
+          borderRadius: 24,
+          boxShadow: '0 8px 0 rgba(16,35,63,0.42)',
+          padding: '10px 24px',
+          minHeight: 118,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          overflow: 'hidden',
+        }}
+      >
+        <div
+          style={{
+            transform: `translateY(${(1 - easeOut) * 10}px) scale(${0.96 + 0.04 * easeOut})`,
+            opacity: 0.4 + 0.6 * easeOut,
+          }}
+        >
+          {renderSubtitle(shown)}
+        </div>
       </div>
     </div>
   );
 };
 
+const PHASE_TRANSITIONS = [
+  {
+    key: 'to-pos-predict',
+    cutFrame: G9P8_BEATS.intro,
+    style: 'wipe-right' as const,
+    durationInFrames: 16,
+    color: '#0088B8',
+    accentColor: '#FFC400',
+  },
+  {
+    key: 'to-neg-predict',
+    cutFrame: G9P8_BEATS.negLabel,
+    style: 'curtain' as const,
+    durationInFrames: 18,
+    color: '#5E35B1',
+    accentColor: '#FF4D7D',
+  },
+  {
+    key: 'to-there',
+    cutFrame: G9P8_BEATS.thereIntro,
+    style: 'iris' as const,
+    durationInFrames: 20,
+    color: '#00897B',
+    accentColor: '#FFC400',
+    irisCenterX: 430,
+    irisCenterY: 900,
+  },
+  {
+    key: 'to-summary',
+    cutFrame: G9P8_BEATS.summary,
+    style: 'iris' as const,
+    durationInFrames: 18,
+    color: '#0066D6',
+    accentColor: '#FFC400',
+    irisCenterX: 430,
+    irisCenterY: 900,
+  },
+  {
+    key: 'to-ending',
+    cutFrame: G9P8_BEATS.next,
+    style: 'flash' as const,
+    durationInFrames: 14,
+    color: '#FFF3C4',
+    accentColor: '#FFC400',
+  },
+];
+
+const PhaseTransitions: React.FC = () => {
+  const frame = useCurrentFrame();
+  return (
+    <>
+      {PHASE_TRANSITIONS.map((t) => (
+        <SceneTransition
+          key={t.key}
+          frame={frame}
+          cutFrame={t.cutFrame}
+          durationInFrames={t.durationInFrames}
+          style={t.style}
+          color={t.color}
+          accentColor={t.accentColor}
+          irisCenterX={t.irisCenterX}
+          irisCenterY={t.irisCenterY}
+        />
+      ))}
+    </>
+  );
+};
+
 const ReelGrammar9L1Part8Inner: React.FC = () => {
-  useCurrentFrame();
   return (
     <AbsoluteFill style={{ backgroundColor: '#00A651', overflow: 'hidden' }}>
       <Audio src={voiceoverAudio} volume={0.85} />
@@ -104,6 +223,7 @@ const ReelGrammar9L1Part8Inner: React.FC = () => {
           {SCENE_NODES[s.id]}
         </Sequence>
       ))}
+      <PhaseTransitions />
       <Subtitles />
     </AbsoluteFill>
   );

@@ -99,6 +99,7 @@ import {
   G9P8_VIDEO_CONFIG,
   ReelGrammar9L1Part8,
 } from './projects/reel-grammar9-l1-part8';
+import { CoverPart8 } from './projects/reel-grammar9-l1-part8/Cover';
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -358,7 +359,7 @@ export const RemotionRoot: React.FC = () => {
       />
       <Composition id="CoverPart9" component={CoverPart9} durationInFrames={1} fps={30} width={1080} height={1920} />
 
-      {/* ریل گرامر قسمت ۸: جواب کوتاه to be و There (پایان درس ۱) */}
+      {/* ریل گرامر قسمت ۸: جواب کوتاه to be و there (پایان درس ۱) */}
       <Composition
         id={G9P8_VIDEO_CONFIG.id}
         component={ReelGrammar9L1Part8}
@@ -367,6 +368,7 @@ export const RemotionRoot: React.FC = () => {
         width={G9P8_VIDEO_CONFIG.width}
         height={G9P8_VIDEO_CONFIG.height}
       />
+      <Composition id="CoverPart8" component={CoverPart8} durationInFrames={1} fps={30} width={1080} height={1920} />
 
       {/* آرشیو ریلزهای قبلی */}
       <ArchivedLegacyReels />
