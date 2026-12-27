@@ -106,6 +106,11 @@ import {
 } from './projects/reel-grammar9-l1-part8-v2';
 import { CoverPart8V2 } from './projects/reel-grammar9-l1-part8-v2/Cover';
 import {
+  G9P8V3_VIDEO_CONFIG,
+  ReelGrammar9L1Part8V3,
+} from './projects/reel-grammar9-l1-part8-v3';
+import { CoverPart8V3 } from './projects/reel-grammar9-l1-part8-v3/Cover';
+import {
   G9P9_VIDEO_CONFIG as G9P9L1_VIDEO_CONFIG,
   ReelGrammar9L1Part9,
 } from './projects/reel-grammar9-l1-part9';
@@ -390,6 +395,17 @@ export const RemotionRoot: React.FC = () => {
         height={G9P8V2_VIDEO_CONFIG.height}
       />
       <Composition id="CoverPart8V2" component={CoverPart8V2} durationInFrames={1} fps={30} width={1080} height={1920} />
+
+      {/* ریل گرامر قسمت ۸ v3: ترفند برعکس‌کن ۲ کلمه اول ویژه دانش‌آموز ضعیف پایه نهم (درس ۱ Prospect 3) */}
+      <Composition
+        id={G9P8V3_VIDEO_CONFIG.id}
+        component={ReelGrammar9L1Part8V3}
+        durationInFrames={G9P8V3_VIDEO_CONFIG.durationInFrames}
+        fps={G9P8V3_VIDEO_CONFIG.fps}
+        width={G9P8V3_VIDEO_CONFIG.width}
+        height={G9P8V3_VIDEO_CONFIG.height}
+      />
+      <Composition id="CoverPart8V3" component={CoverPart8V3} durationInFrames={1} fps={30} width={1080} height={1920} />
 
       {/* ریل گرامر قسمت ۹ درس ۱: جواب کوتاه با you و اسم‌ها */}
       <Composition

@@ -1,6 +1,6 @@
 import React from 'react';
 import { AbsoluteFill, Sequence, continueRender, delayRender, useCurrentFrame } from 'remotion';
-import { AudioMixer, CinemaEngine, createTheme } from '../../engine';
+import { AudioMixer, CinemaEngine, SceneTransition, createTheme } from '../../engine';
 import bgmAudio from './bgm-extended.mp3';
 import andikaBold from './assets/Andika-Bold.ttf';
 import andikaRegular from './assets/Andika-Regular.ttf';
@@ -17,7 +17,7 @@ Promise.all([
   })
   .catch(() => continueRender(fontHandle));
 import { ScenePart8V2 } from './scenes/Scenes';
-import { G9P8V2_SCENES, G9P8V2_SUBTITLES, G9P8V2_VIDEO_CONFIG } from './storyboard';
+import { G9P8V2_BEATS, G9P8V2_SCENES, G9P8V2_SUBTITLES, G9P8V2_VIDEO_CONFIG } from './storyboard';
 // آماده ساخت صدای نهایی: متن تازه با صدای قبلی هماهنگ نیست، پس صدای قدیمی پخش نمی‌شود.
 // صدای آینده باید یکپارچه، هماهنگ با حرکت کند توکن‌ها و بدون بریدگی ساخته شود؛ مکث فقط در مرز طبیعی جمله.
 
@@ -136,6 +136,92 @@ const Subtitles: React.FC = () => {
   );
 };
 
+const PHASE_TRANSITIONS = [
+  {
+    key: 'v2-to-positive',
+    cutFrame: G9P8V2_BEATS.positive,
+    style: 'wipe-right' as const,
+    durationInFrames: 16,
+    color: '#007F73',
+    accentColor: '#FFC400',
+  },
+  {
+    key: 'v2-to-negative',
+    cutFrame: G9P8V2_BEATS.negative,
+    style: 'curtain' as const,
+    durationInFrames: 18,
+    color: '#8E24AA',
+    accentColor: '#FF4D7D',
+  },
+  {
+    key: 'v2-to-checklist',
+    cutFrame: G9P8V2_BEATS.checklist,
+    style: 'wipe-right' as const,
+    durationInFrames: 16,
+    color: '#00A651',
+    accentColor: '#FFC400',
+  },
+  {
+    key: 'v2-to-practice',
+    cutFrame: G9P8V2_BEATS.practiceIntro,
+    style: 'iris' as const,
+    durationInFrames: 18,
+    color: '#0096C7',
+    accentColor: '#FFC400',
+    irisCenterX: 430,
+    irisCenterY: 900,
+  },
+  {
+    key: 'v2-to-there',
+    cutFrame: G9P8V2_BEATS.thereIntro,
+    style: 'iris' as const,
+    durationInFrames: 20,
+    color: '#00897B',
+    accentColor: '#FFC400',
+    irisCenterX: 430,
+    irisCenterY: 900,
+  },
+  {
+    key: 'v2-to-summary',
+    cutFrame: G9P8V2_BEATS.summary,
+    style: 'iris' as const,
+    durationInFrames: 18,
+    color: '#0066D6',
+    accentColor: '#FFC400',
+    irisCenterX: 430,
+    irisCenterY: 900,
+  },
+  {
+    key: 'v2-to-ending',
+    cutFrame: G9P8V2_BEATS.next,
+    style: 'flash' as const,
+    durationInFrames: 14,
+    color: '#FFF3C4',
+    accentColor: '#FFC400',
+  },
+];
+
+const PhaseTransitions: React.FC = () => {
+  const frame = useCurrentFrame();
+  return (
+    <>
+      {PHASE_TRANSITIONS.map((t) => (
+        <SceneTransition
+          key={t.key}
+          frame={frame}
+          cutFrame={t.cutFrame}
+          durationInFrames={t.durationInFrames}
+          style={t.style}
+          color={t.color}
+          accentColor={t.accentColor}
+          irisCenterX={t.irisCenterX}
+          irisCenterY={t.irisCenterY}
+        />
+      ))}
+    </>
+  );
+};
+
 const ReelGrammar9L1Part8V2Inner: React.FC = () => {
   return (
     <AbsoluteFill style={{ backgroundColor: '#00A651', overflow: 'hidden' }}>
@@ -155,6 +241,7 @@ const ReelGrammar9L1Part8V2Inner: React.FC = () => {
           {SCENE_NODES[s.id]}
         </Sequence>
       ))}
+      <PhaseTransitions />
       <Subtitles />
     </AbsoluteFill>
   );
