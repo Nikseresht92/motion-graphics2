@@ -100,6 +100,16 @@ import {
   ReelGrammar9L1Part8,
 } from './projects/reel-grammar9-l1-part8';
 import { CoverPart8 } from './projects/reel-grammar9-l1-part8/Cover';
+import {
+  G9P8V2_VIDEO_CONFIG,
+  ReelGrammar9L1Part8V2,
+} from './projects/reel-grammar9-l1-part8-v2';
+import { CoverPart8V2 } from './projects/reel-grammar9-l1-part8-v2/Cover';
+import {
+  G9P9_VIDEO_CONFIG as G9P9L1_VIDEO_CONFIG,
+  ReelGrammar9L1Part9,
+} from './projects/reel-grammar9-l1-part9';
+import { CoverPart9 as CoverGrammar9L1Part9 } from './projects/reel-grammar9-l1-part9/Cover';
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -369,6 +379,28 @@ export const RemotionRoot: React.FC = () => {
         height={G9P8_VIDEO_CONFIG.height}
       />
       <Composition id="CoverPart8" component={CoverPart8} durationInFrames={1} fps={30} width={1080} height={1920} />
+
+      {/* ریل گرامر قسمت ۸ v2: روایت تک‌تمرکزه، آماده ساخت صدا؛ نسخه فعلی دست نخورده است */}
+      <Composition
+        id={G9P8V2_VIDEO_CONFIG.id}
+        component={ReelGrammar9L1Part8V2}
+        durationInFrames={G9P8V2_VIDEO_CONFIG.durationInFrames}
+        fps={G9P8V2_VIDEO_CONFIG.fps}
+        width={G9P8V2_VIDEO_CONFIG.width}
+        height={G9P8V2_VIDEO_CONFIG.height}
+      />
+      <Composition id="CoverPart8V2" component={CoverPart8V2} durationInFrames={1} fps={30} width={1080} height={1920} />
+
+      {/* ریل گرامر قسمت ۹ درس ۱: جواب کوتاه با you و اسم‌ها */}
+      <Composition
+        id={G9P9L1_VIDEO_CONFIG.id}
+        component={ReelGrammar9L1Part9}
+        durationInFrames={G9P9L1_VIDEO_CONFIG.durationInFrames}
+        fps={G9P9L1_VIDEO_CONFIG.fps}
+        width={G9P9L1_VIDEO_CONFIG.width}
+        height={G9P9L1_VIDEO_CONFIG.height}
+      />
+      <Composition id="CoverGrammar9L1Part9" component={CoverGrammar9L1Part9} durationInFrames={1} fps={30} width={1080} height={1920} />
 
       {/* آرشیو ریلزهای قبلی */}
       <ArchivedLegacyReels />

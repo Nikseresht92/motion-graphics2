@@ -9,7 +9,7 @@ import { G9P8_BEATS as B } from '../storyboard';
    دلیل Yes/No را بدون تیک/ضربدر/رنگ درستی نشان می‌دهد.
    هنگام کپی شدن ضمیر و فعل به جواب کوتاه، نسخه اصلی خیلی کمرنگ (۰٫۲۲) در سؤال می‌ماند
    تا بدون ایجاد گیجی، رابطه سؤال و جواب واضح باشد.
-   در مکث‌های پیش‌بینی، نشانگر خنثی «نوبت تو!» و تپش ملایم ردیف هدف فعال می‌شود.
+   در مکث جواب‌دادن، هر دو ردیف خنثی و هم‌وزن‌اند و فقط «نوبت تو» با نوار آرام دیده می‌شود.
    پس از نشستن توکن‌ها، کاما بعد از Yes/No و نقطه پایان فعل با هم‌ترازی دقیق عرض فونت
    Andika پاپ می‌کنند و دست‌یابی NotTok به VerbTok صفر پیکسل پرش دارد.
    کل صحنه داخل CameraRig پویا (با سقف زوم امن) و زیرنویس بیرون دوربین ثابت است. */
@@ -107,7 +107,7 @@ const CAMERA_KEYFRAMES: CameraKeyframe[] = [
   { frame: B.negIntro, zoom: 1.0, panX: 0, panY: 0, rotate: 0, easing: 'easeInOut' },
   { frame: B.noAttach + 15, zoom: 1.055, panX: -12, panY: -22, rotate: 0.3, easing: 'cinematic' },
   { frame: B.intro, zoom: 1.0, panX: 0, panY: 0, rotate: 0, easing: 'easeInOut' },
-  // ریتم پرانرژی روی پیش‌بینی مثبت و منفی
+  // ریتم پرانرژی روی تمرین مثبت و منفی
   { frame: B.p1a, zoom: 1.035, panX: 0, panY: -6, rotate: 0, easing: 'easeOut' },
   { frame: B.p2q, zoom: 1.0, panX: 0, panY: 0, rotate: 0, easing: 'easeInOut' },
   { frame: B.p3a, zoom: 1.03, panX: 0, panY: -6, rotate: 0, easing: 'easeOut' },
@@ -131,14 +131,14 @@ const CAMERA_KEYFRAMES: CameraKeyframe[] = [
 // ضربه‌های بسیار ظریف و هماهنگ با نقاط اوج موشن
 const CAMERA_IMPACTS: CameraImpact[] = [
   { frame: B.yesNoContr + 12, intensity: 6, duration: 10, frequency: 2.2, mode: 'horizontal' },
-  { frame: 822, intensity: 7, duration: 12, frequency: 2.0, mode: 'punch' },
-  { frame: B.p1a + 62, intensity: 4, duration: 8, mode: 'punch' },
-  { frame: B.p4a + 62, intensity: 4, duration: 8, mode: 'punch' },
-  { frame: B.n1a + 70, intensity: 5, duration: 9, mode: 'punch' },
-  { frame: B.n4a + 70, intensity: 5, duration: 9, mode: 'punch' },
-  { frame: 3052, intensity: 5, duration: 9, mode: 'punch' },
-  { frame: B.tp2a + 70, intensity: 5, duration: 9, mode: 'punch' },
-  { frame: 3789, intensity: 5, duration: 9, mode: 'punch' },
+  { frame: B.guidedNo + 30, intensity: 7, duration: 12, frequency: 2.0, mode: 'punch' },
+  { frame: B.p1a + 46, intensity: 4, duration: 8, mode: 'punch' },
+  { frame: B.p4a + 46, intensity: 4, duration: 8, mode: 'punch' },
+  { frame: B.n1a + 58, intensity: 5, duration: 9, mode: 'punch' },
+  { frame: B.n4a + 58, intensity: 5, duration: 9, mode: 'punch' },
+  { frame: B.tg2a + 32, intensity: 5, duration: 9, mode: 'punch' },
+  { frame: B.tp2a + 58, intensity: 5, duration: 9, mode: 'punch' },
+  { frame: B.youChip, intensity: 5, duration: 9, mode: 'punch' },
   { frame: B.bye, intensity: 8, duration: 14, frequency: 1.8, mode: 'omni' },
 ];
 
@@ -151,6 +151,7 @@ type Seg = {
   pol: 'yes' | 'no' | 'both' | 'none';
   answerAt?: number;
   predict?: boolean;
+  blank?: boolean;
   actual: string;
   asked: string;
   groupTag?: 'we' | 'they';
@@ -162,24 +163,24 @@ type Seg = {
 
 const SEGS: Seg[] = [
   { from: B.decl, to: B.intro, q: ['Is', 'she', 'a', 'student?'], pron: 1, verb: 0, pol: 'both', answerAt: B.returnRule, actual: 'girlStudent', asked: 'student', phase: 'الگو', label: 'روش جواب کوتاه' },
-  { from: B.intro, to: B.p1q, q: ['Is', 'she', 'a', 'student?'], pron: 1, verb: 0, pol: 'none', actual: 'girlStudent', asked: 'student', phase: 'پیش‌بینی', label: 'قبل از من بگو' },
-  { from: B.p1q, to: B.p2q, q: ['Is', 'he', 'a', 'student?'], pron: 1, verb: 0, pol: 'yes', answerAt: B.p1a, predict: true, actual: 'boyStudent', asked: 'student', seriesLabel: '۱ / ۴', phase: 'مثبت', label: 'پیش‌بینی کن' },
-  { from: B.p2q, to: B.p3q, q: ['Is', 'it', 'a', 'book?'], pron: 1, verb: 0, pol: 'yes', answerAt: B.p2a, predict: true, actual: 'book', asked: 'book', seriesLabel: '۲ / ۴', phase: 'مثبت', label: 'پیش‌بینی کن' },
-  { from: B.p3q, to: B.p4q, q: ['Are', 'we', 'students?'], pron: 1, verb: 0, pol: 'yes', answerAt: B.p3a, predict: true, actual: 'groupStudents', asked: 'students', groupTag: 'we', seriesLabel: '۳ / ۴', phase: 'مثبت', label: 'پیش‌بینی کن' },
-  { from: B.p4q, to: B.negLabel, q: ['Are', 'they', 'students?'], pron: 1, verb: 0, pol: 'yes', answerAt: B.p4a, predict: true, actual: 'groupStudents', asked: 'students', groupTag: 'they', seriesLabel: '۴ / ۴', phase: 'مثبت', label: 'پیش‌بینی کن' },
-  { from: B.negLabel, to: B.n1q, q: ['Are', 'they', 'students?'], pron: 1, verb: 0, pol: 'none', actual: 'groupStudents', asked: 'students', groupTag: 'they', phase: 'منفی', label: 'حالا منفی' },
-  { from: B.n1q, to: B.n2q, q: ['Is', 'he', 'a', 'teacher?'], pron: 1, verb: 0, pol: 'no', answerAt: B.n1a, predict: true, actual: 'boyStudent', asked: 'teacher', seriesLabel: '۱ / ۴', phase: 'منفی', label: 'پیش‌بینی کن' },
-  { from: B.n2q, to: B.n3q, q: ['Is', 'it', 'a', 'pen?'], pron: 1, verb: 0, pol: 'no', answerAt: B.n2a, predict: true, actual: 'book', asked: 'pen', seriesLabel: '۲ / ۴', phase: 'منفی', label: 'پیش‌بینی کن' },
-  { from: B.n3q, to: B.n4q, q: ['Are', 'we', 'teachers?'], pron: 1, verb: 0, pol: 'no', answerAt: B.n3a, predict: true, actual: 'groupStudents', asked: 'teachers', groupTag: 'we', seriesLabel: '۳ / ۴', phase: 'منفی', label: 'پیش‌بینی کن' },
-  { from: B.n4q, to: B.thereIntro, q: ['Are', 'they', 'teachers?'], pron: 1, verb: 0, pol: 'no', answerAt: B.n4a, predict: true, actual: 'groupStudents', asked: 'teachers', groupTag: 'they', seriesLabel: '۴ / ۴', phase: 'منفی', label: 'پیش‌بینی کن' },
-  { from: B.thereIntro, to: B.tg1q, q: ['Is', 'there', 'a', 'book?'], pron: 1, verb: 0, pol: 'none', actual: 'book', asked: 'book', thereTag: 'مفرد', phase: 'There', label: 'حالا there' },
-  { from: B.tg1q, to: B.tg2q, q: ['Is', 'there', 'a', 'book?'], pron: 1, verb: 0, pol: 'yes', answerAt: B.tg1a, actual: 'book', asked: 'book', thereTag: 'مفرد', phase: 'There', label: 'there مثل ضمیر' },
-  { from: B.tg2q, to: B.therePred, q: ['Is', 'there', 'a', 'pen?'], pron: 1, verb: 0, pol: 'no', answerAt: B.tg2a, actual: 'book', asked: 'pen', thereTag: 'مفرد', phase: 'There', label: 'there مثل ضمیر' },
-  { from: B.therePred, to: B.tp1q, q: ['Are', 'there', 'books?'], pron: 1, verb: 0, pol: 'none', actual: 'books', asked: 'books', thereTag: 'جمع', phase: 'There', label: 'پیش‌بینی کن' },
-  { from: B.tp1q, to: B.tp2q, q: ['Are', 'there', 'books?'], pron: 1, verb: 0, pol: 'yes', answerAt: B.tp1a, predict: true, actual: 'books', asked: 'books', thereTag: 'جمع', seriesLabel: '۱ / ۲', phase: 'There', label: 'پیش‌بینی کن' },
-  { from: B.tp2q, to: B.summary, q: ['Are', 'there', 'pens?'], pron: 1, verb: 0, pol: 'no', answerAt: B.tp2a, predict: true, actual: 'books', asked: 'pens', thereTag: 'جمع', seriesLabel: '۲ / ۲', phase: 'There', label: 'پیش‌بینی کن' },
+  { from: B.intro, to: B.p1q, q: ['Is', 'she', 'a', 'student?'], pron: 1, verb: 0, pol: 'none', actual: 'girlStudent', asked: 'student', blank: true, phase: 'تمرین', label: 'نوبت تو' },
+  { from: B.p1q, to: B.p2q, q: ['Is', 'he', 'a', 'student?'], pron: 1, verb: 0, pol: 'yes', answerAt: B.p1a, predict: true, actual: 'boyStudent', asked: 'student', seriesLabel: '۱ / ۴', phase: 'مثبت', label: 'نوبت تو' },
+  { from: B.p2q, to: B.p3q, q: ['Is', 'it', 'a', 'book?'], pron: 1, verb: 0, pol: 'yes', answerAt: B.p2a, predict: true, actual: 'book', asked: 'book', seriesLabel: '۲ / ۴', phase: 'مثبت', label: 'نوبت تو' },
+  { from: B.p3q, to: B.p4q, q: ['Are', 'we', 'students?'], pron: 1, verb: 0, pol: 'yes', answerAt: B.p3a, predict: true, actual: 'groupStudents', asked: 'students', groupTag: 'we', seriesLabel: '۳ / ۴', phase: 'مثبت', label: 'نوبت تو' },
+  { from: B.p4q, to: B.negLabel, q: ['Are', 'they', 'students?'], pron: 1, verb: 0, pol: 'yes', answerAt: B.p4a, predict: true, actual: 'groupStudents', asked: 'students', groupTag: 'they', seriesLabel: '۴ / ۴', phase: 'مثبت', label: 'نوبت تو' },
+  { from: B.negLabel, to: B.n1q, q: ['Are', 'they', 'students?'], pron: 1, verb: 0, pol: 'none', actual: 'groupStudents', asked: 'students', groupTag: 'they', blank: true, phase: 'منفی', label: 'حالا جواب‌های منفی' },
+  { from: B.n1q, to: B.n2q, q: ['Is', 'he', 'a', 'teacher?'], pron: 1, verb: 0, pol: 'no', answerAt: B.n1a, predict: true, actual: 'boyStudent', asked: 'teacher', seriesLabel: '۱ / ۴', phase: 'منفی', label: 'نوبت تو' },
+  { from: B.n2q, to: B.n3q, q: ['Is', 'it', 'a', 'pen?'], pron: 1, verb: 0, pol: 'no', answerAt: B.n2a, predict: true, actual: 'book', asked: 'pen', seriesLabel: '۲ / ۴', phase: 'منفی', label: 'نوبت تو' },
+  { from: B.n3q, to: B.n4q, q: ['Are', 'we', 'teachers?'], pron: 1, verb: 0, pol: 'no', answerAt: B.n3a, predict: true, actual: 'groupStudents', asked: 'teachers', groupTag: 'we', seriesLabel: '۳ / ۴', phase: 'منفی', label: 'نوبت تو' },
+  { from: B.n4q, to: B.thereIntro, q: ['Are', 'they', 'teachers?'], pron: 1, verb: 0, pol: 'no', answerAt: B.n4a, predict: true, actual: 'groupStudents', asked: 'teachers', groupTag: 'they', seriesLabel: '۴ / ۴', phase: 'منفی', label: 'نوبت تو' },
+  { from: B.thereIntro, to: B.tg1q, q: ['Is', 'there', 'a', 'book?'], pron: 1, verb: 0, pol: 'none', actual: 'book', asked: 'book', thereTag: 'مفرد', blank: true, phase: 'There', label: 'سؤال‌های there' },
+  { from: B.tg1q, to: B.tg2q, q: ['Is', 'there', 'a', 'book?'], pron: 1, verb: 0, pol: 'yes', answerAt: B.tg1a, actual: 'book', asked: 'book', thereTag: 'مفرد', phase: 'There', label: 'همین کار با there' },
+  { from: B.tg2q, to: B.therePred, q: ['Is', 'there', 'a', 'pen?'], pron: 1, verb: 0, pol: 'no', answerAt: B.tg2a, actual: 'book', asked: 'pen', thereTag: 'مفرد', phase: 'There', label: 'همین کار با there' },
+  { from: B.therePred, to: B.tp1q, q: ['Are', 'there', 'books?'], pron: 1, verb: 0, pol: 'none', actual: 'books', asked: 'books', thereTag: 'جمع', blank: true, phase: 'There', label: 'نوبت تو' },
+  { from: B.tp1q, to: B.tp2q, q: ['Are', 'there', 'books?'], pron: 1, verb: 0, pol: 'yes', answerAt: B.tp1a, predict: true, actual: 'books', asked: 'books', thereTag: 'جمع', seriesLabel: '۱ / ۲', phase: 'There', label: 'نوبت تو' },
+  { from: B.tp2q, to: B.summary, q: ['Are', 'there', 'pens?'], pron: 1, verb: 0, pol: 'no', answerAt: B.tp2a, predict: true, actual: 'books', asked: 'pens', thereTag: 'جمع', seriesLabel: '۲ / ۲', phase: 'There', label: 'نوبت تو' },
   { from: B.summary, to: B.comment, q: ['Is', 'she', 'a', 'student?'], pron: 1, verb: 0, pol: 'both', answerAt: B.summary, actual: 'girlStudent', asked: 'student', phase: 'جمع‌بندی', label: 'همان روش' },
-  { from: B.comment, to: B.next, q: ['Are', 'there', 'teachers?'], pron: 1, verb: 0, pol: 'none', actual: 'groupStudents', asked: 'teachers', groupTag: 'they', thereTag: 'جمع', phase: 'کامنت', label: 'تو بنویس' },
+  { from: B.comment, to: B.next, q: ['Are', 'there', 'teachers?'], pron: 1, verb: 0, pol: 'none', actual: 'groupStudents', asked: 'teachers', thereTag: 'جمع', phase: 'کامنت', label: 'تو بنویس' },
 ];
 
 const tokenColor = (s: Seg, i: number) => (i === s.pron ? SUBJECT : i === s.verb ? TOBE : COMP);
@@ -1005,9 +1006,10 @@ const Sign: React.FC<{
   s: Seg;
   skipEnterA?: boolean;
   askedChangeAt?: number;
-}> = ({ frame, s, skipEnterA = false, askedChangeAt }) => {
+  blank?: boolean;
+}> = ({ frame, s, skipEnterA = false, askedChangeAt, blank = false }) => {
   const enterA = skipEnterA ? 1 : easeOutBack(seg(frame, s.from, s.from + 14));
-  const baseEnterB = easeOutBack(seg(frame, s.from + 10, s.from + 26));
+  const baseEnterB = easeOutBack(seg(frame, s.from, s.from + 12));
   const swapBounce =
     askedChangeAt !== undefined && frame >= askedChangeAt && frame < askedChangeAt + 18
       ? 0.84 + 0.16 * easeOutBack(seg(frame, askedChangeAt, askedChangeAt + 18))
@@ -1037,7 +1039,23 @@ const Sign: React.FC<{
         <ellipse cx={cx - 48} cy={SIGN_Y - halfH + 10} rx={110} ry={34} fill="#FFFFFF" opacity={0.55} />
         {/* نوار افق ملایم زیر پای کاراکترها و اشیا برای حس عمق */}
         <ellipse cx={cx} cy={SIGN_Y + halfH + 8} rx={182} ry={58} fill={groundColor} opacity={0.48} />
-        <SignIcon kind={kind} x={cx} y={SIGN_Y - 18} frame={frame} groupTag={groupTag} thereTag={thereTag} />
+        {blank ? (
+          <g opacity={0.55}>
+            <rect x={cx - 74} y={SIGN_Y - 62} width={148} height={96} rx={24} fill="none" stroke="#8BA3BC" strokeWidth={5} strokeDasharray="12 10" />
+            <text x={cx} y={SIGN_Y + 2} textAnchor="middle" fontFamily={EN} fontSize={54} fontWeight={700} fill="#8BA3BC">?</text>
+          </g>
+        ) : (
+          <SignIcon kind={kind} x={cx} y={SIGN_Y - 18} frame={frame} groupTag={groupTag} thereTag={thereTag} />
+        )}
+        {!blank && id === 'p8signL' && (s.pol === 'no' || s.from === B.comment) && ['pen', 'pens', 'teachers'].includes(s.asked) && (
+          <g>
+            <rect x={cx + 58} y={SIGN_Y - 66} width={82} height={82} rx={18} fill="rgba(255,255,255,0.72)" stroke={NO} strokeWidth={5} strokeDasharray="10 8" />
+            <g opacity={0.32} transform={`translate(${cx + 99} ${SIGN_Y - 25}) scale(0.34) translate(${-(cx + 99)} ${-(SIGN_Y - 25)})`}>
+              <SignIcon kind={s.asked} x={cx + 99} y={SIGN_Y - 25} frame={frame} />
+            </g>
+            <path d={`M${cx + 72} ${SIGN_Y - 52} L${cx + 126} ${SIGN_Y + 2} M${cx + 126} ${SIGN_Y - 52} L${cx + 72} ${SIGN_Y + 2}`} stroke={NO} strokeWidth={7} strokeLinecap="round" />
+          </g>
+        )}
       </g>
       <path d={`M${cx - halfW + 28} ${SIGN_Y - halfH + 7} H${cx + halfW - 28}`} stroke="#FFFFFF" strokeWidth={4} strokeLinecap="round" opacity={0.72} />
       <rect x={cx - 72} y={SIGN_Y + 38} width={144} height={42} rx={21} fill="#FFFFFF" stroke={INK} strokeWidth={5} />
@@ -1358,20 +1376,26 @@ const swapSchedule = (s: Seg, row: 'yes' | 'no'): SwapTiming => {
   };
 
   if (s.from === B.decl && row === 'yes')
-    return build(B.returnRule, 22, B.returnRule, 24, 12, 42, 14, 26, 26, 8, B.returnRule, 1);
+    return build(B.yesNoIntro, 22, B.returnRule + 12, 22, 12, 42, 14, 26, 26, 8, B.returnRule, 1);
   if (s.from === B.decl && row === 'no')
-    return build(B.noRule, 22, B.noRule, 20, 8, 32, 8, 20, 20, 6, 780, 42);
+    return build(B.noRule, 22, B.guidedNo - 47, 12, 3, 18, 3, 12, 12, 2, B.noRule, B.guidedNo + 30 - B.noRule);
   if (s.from === B.tg1q)
-    return build(B.tg1Fa, 18, B.tg1Fa, 18, 8, 34, 8, 20, 20, 6, B.tg1Fa, 1);
+    return build(B.tg1a, 14, B.tg1a + 24, 18, 8, 34, 8, 20, 20, 6, B.tg1Fa, 1);
   if (s.from === B.tg2q)
-    return build(B.tg2Fa, 18, B.tg2Fa, 18, 7, 32, 7, 20, 20, 4, 3024, 28);
+    return build(B.tg2a, 14, B.tg2a + 24, 12, 3, 20, 3, 12, 12, 4, B.tg2a + 74, 24);
   if (s.from === B.summary && row === 'yes')
     return build(B.summary, 20, B.sumPron, 13, 4, 24, 5, 15, 15, 4, B.summary, 1);
   if (s.from === B.summary && row === 'no')
-    return build(B.sumYes, 18, B.sumYes + 2, 16, 6, 30, 6, 18, 18, 4, 3763, 26);
+    return build(B.sumNo, 18, B.sumYes + 2, 16, 6, 30, 6, 18, 18, 4, B.sumNo, 56);
   const S = s.answerAt ?? s.from;
-  if (row === 'no') return build(S, 14, S, 12, 4, 22, 4, 12, 12, 3, S + 48, 22);
-  return build(S, 14, S, 13, 5, 24, 4, 13, 13, 3, S + 48, 22);
+  if (s.actual === 'books') {
+    if (row === 'no') return build(S, 14, S + 24, 10, 3, 18, 3, 10, 10, 2, S + 74, 24);
+    return build(S, 14, S + 24, 10, 3, 18, 3, 10, 10, 2, S + 120, 22);
+  }
+  // ۳۴ فریم بلندشدن+تعویض در مسیر خنثی پیش از شروع Yes/No انجام می‌شود تا داخل جواب
+  // سکوت بریده نباشد؛ ردیف درست فقط با شروع گفتن Yes/No از نشستن توکن‌ها معلوم می‌شود.
+  if (row === 'no') return build(S, 14, S - 34, 10, 3, 18, 3, 10, 10, 2, S + 10, 18);
+  return build(S, 14, S - 34, 10, 3, 18, 3, 10, 10, 2, S + 48, 22);
 };
 
 // شفافیت نسخه اصلی در سؤال: پس از کپی خیلی کمرنگ می‌شود تا گیجی با جواب ایجاد نشود
@@ -1490,9 +1514,9 @@ const SwapPairChoreography: React.FC<{
   const guideReveal = ease(seg(frame, sc.liftStart - 6, swapStart + sc.swapD * 0.5));
 
   const pArcCx = (pronX + SLOT_X[1]) / 2;
-  const pArcCy = SWAP_Y - 56;
+  const pArcCy = SWAP_Y - 168;
   const vArcCx = (verbX + SLOT_X[2]) / 2;
-  const vArcCy = SWAP_Y + 56;
+  const vArcCy = SWAP_Y + 168;
   const crossX = (pArcCx + vArcCx) / 2;
 
   const pronSize = pronText.length >= 5 ? 62 : 74;
@@ -1795,7 +1819,10 @@ const NotTok: React.FC<{
   const [x, y] = path(pts, u);
   const m = seg(frame, at + travel, at + dur);
   const dock = easeIO(m);
-  const mx = lerp(x, endX, dock);
+  const mxBase = lerp(x, endX + 24, dock);
+  const descend = easeIO(seg(m, 0.72, 1));
+  const mx = lerp(mxBase, endX, descend);
+  const yy = y - (1 - descend) * 104;
   const isFlying = frame < at + travel;
   const pillW = lerp(110, 92, u);
   const pillX = Math.min(mx, 790 - pillW / 2 - 4);
@@ -1808,7 +1835,7 @@ const NotTok: React.FC<{
           style={{
             position: 'absolute',
             left: pillX,
-            top: y,
+            top: yy,
             width: pillW,
             height: 66,
             transform: 'translate(-50%,-50%)',
@@ -1825,7 +1852,7 @@ const NotTok: React.FC<{
         style={{
           position: 'absolute',
           left: mx,
-          top: y,
+          top: yy,
           transform: 'translate(-50%,-50%)',
           fontFamily: EN,
           fontSize: 60,
@@ -1887,7 +1914,7 @@ const NotTok: React.FC<{
               <circle
                 key={i}
                 cx={mx + Math.cos(ang) * p * 34}
-                cy={y + 30 + Math.sin(ang) * p * 26}
+                cy={yy + 30 + Math.sin(ang) * p * 26}
                 r={5 * (1 - p * 0.6)}
                 fill={i % 2 === 0 ? NOT : YELLOW}
                 opacity={(1 - p) * 0.9}
@@ -1904,7 +1931,8 @@ const AnswerRow: React.FC<{ frame: number; s: Seg; row: 'yes' | 'no' }> = ({ fra
   const y = row === 'yes' ? ROW1 : ROW2;
   const target = s.from === B.comment || s.pol === 'both' || s.pol === row;
   const guided = s.from === B.decl;
-  const isPredicting = Boolean(s.predict && s.answerAt && frame >= s.answerAt - 75 && frame < s.answerAt && target);
+  const beforeAnswer = Boolean(s.predict && s.answerAt && frame < s.answerAt);
+  const visualTarget = beforeAnswer ? true : target;
   const hlCol =
     s.from === B.summary && frame >= B.summary && frame < B.sumYes
       ? frame < B.sumPron
@@ -1912,11 +1940,9 @@ const AnswerRow: React.FC<{ frame: number; s: Seg; row: 'yes' | 'no' }> = ({ fra
         : frame < B.sumVerb
           ? 1
           : 2
-      : isPredicting && s.answerAt
-        ? Math.min(2, Math.floor((frame - (s.answerAt - 75)) / 25))
-        : -1;
+      : -1;
   const sc = swapSchedule(s, row);
-  const show = target && s.pol !== 'none' && s.from !== B.comment && frame >= sc.yes - 8;
+  const show = target && s.pol !== 'none' && s.from !== B.comment && frame >= Math.min(sc.yes, sc.liftStart) - 8;
   const q = qLayout(s.q);
   const pron = q[s.pron];
   const verb = q[s.verb];
@@ -1931,37 +1957,38 @@ const AnswerRow: React.FC<{ frame: number; s: Seg; row: 'yes' | 'no' }> = ({ fra
   const dockProgress = row === 'no' ? seg(frame, sc.not + sc.notD * 0.58, sc.not + sc.notD) : 0;
 
   // زمان ظاهر شدن کاما بعد از Yes/No و نقطه بعد از فعل (بلافاصله پس از نشستن)
-  const commaProgress = show ? seg(frame, sc.yes + sc.yesD + 1, sc.yes + sc.yesD + 9) : 0;
+  const commaAt = guided && row === 'yes' ? B.comma : sc.yes + sc.yesD + 1;
+  const commaProgress = show ? seg(frame, commaAt, commaAt + 9) : 0;
   const periodAt = row === 'no' ? sc.not + sc.notD + 1 : sc.verbLand + 1;
   const periodProgress = show ? seg(frame, periodAt, periodAt + 9) : 0;
 
+  const rowBuildAt = guided ? (row === 'yes' ? B.yesNoIntro : B.negIntro) : s.from;
+  if (guided && frame < rowBuildAt) return null;
+  const rowEnter = guided ? ease(seg(frame, rowBuildAt, rowBuildAt + 16)) : 1;
+  const guidedYesFade = guided && row === 'yes' ? 1 - 0.84 * ease(seg(frame, B.negIntro, B.negQ + 18)) : 1;
   const ripples = show
     ? [sc.yes + sc.yesD, sc.pronLand, row === 'no' ? sc.not + sc.notD : sc.verbLand]
     : [undefined, undefined, undefined];
   const rippleColors = [badgeColor, SUBJECT, row === 'no' ? NOT : TOBE];
 
   return (
-    <>
+    <div
+      style={{
+        position: 'absolute',
+        inset: 0,
+        opacity: rowEnter * guidedYesFade,
+        transform: `translateY(${(1 - rowEnter) * 46}px)`,
+        pointerEvents: 'none',
+      }}
+    >
       <CardFrame
         y={y}
         h={ROW_H}
-        active={target}
-        dim={!target}
-        accent={target ? badgeColor : undefined}
+        active={visualTarget}
+        dim={!visualTarget}
+        accent={beforeAnswer ? undefined : target ? badgeColor : undefined}
       >
-        {/* درخشش بسیار نرم و خنثی روی ردیف هدف هنگام مکث پیش‌بینی */}
-        {isPredicting && (
-          <div
-            style={{
-              position: 'absolute',
-              inset: -4,
-              borderRadius: 42,
-              border: `5px solid ${YELLOW}`,
-              opacity: 0.45 + 0.35 * Math.sin(frame * 0.28),
-              pointerEvents: 'none',
-            }}
-          />
-        )}
+        <div />
       </CardFrame>
       <div
         style={{
@@ -1978,7 +2005,7 @@ const AnswerRow: React.FC<{ frame: number; s: Seg; row: 'yes' | 'no' }> = ({ fra
           borderRadius: 999,
           padding: '1px 16px 5px',
           boxShadow: '0 4px 0 rgba(16,35,63,0.28)',
-          opacity: target ? 1 : 0.48,
+          opacity: visualTarget ? 1 : 0.48,
           zIndex: 25,
           whiteSpace: 'nowrap',
         }}
@@ -1991,8 +2018,8 @@ const AnswerRow: React.FC<{ frame: number; s: Seg; row: 'yes' | 'no' }> = ({ fra
           x={x}
           y={y}
           w={SLOT_W[i]}
-          active={target}
-          highlight={hlCol === i || flyingCol === i}
+          active={visualTarget}
+          highlight={!beforeAnswer && (hlCol === i || flyingCol === i)}
           rippleAt={ripples[i]}
           rippleColor={rippleColors[i]}
           frame={frame}
@@ -2098,7 +2125,7 @@ const AnswerRow: React.FC<{ frame: number; s: Seg; row: 'yes' | 'no' }> = ({ fra
             })()}
         </>
       )}
-    </>
+    </div>
   );
 };
 
@@ -2162,140 +2189,64 @@ const Title: React.FC<{ frame: number; label: string; popAt: number; seriesLabel
   </div>
 );
 
-// نوار پیشرفت فقط در مکث‌های پیش‌بینی واقعی همراه با برچسب خنثی «نوبت تو!» و ضربان ثانیه آخر
+// نوار پیشرفت آرام در مکث جواب‌دادن، بدون شمارش معکوس و فشار زمانی
 const PauseBar: React.FC<{ frame: number; s: Seg }> = ({ frame, s }) => {
-  if (!s.predict || !s.answerAt || frame < s.answerAt - 75 || frame >= s.answerAt) return null;
-  const p = seg(frame, s.answerAt - 75, s.answerAt);
-  const enter = ease(seg(frame, s.answerAt - 75, s.answerAt - 67));
-  const remSec = Math.max(0, Math.ceil(((s.answerAt - frame) / 30) * 10) / 10);
-  const urgent = remSec <= 0.9;
-  const urgencyBlend = 1 - seg(remSec, 0.45, 1.15);
-  const pulse = 1 + (0.025 + 0.055 * urgencyBlend) * Math.sin(frame * 0.34);
-
+  if (!s.predict || !s.answerAt || frame < s.answerAt - 109 || frame >= s.answerAt - 34) return null;
+  const enter = ease(seg(frame, s.answerAt - 109, s.answerAt - 101));
   return (
     <div
+      dir="rtl"
       style={{
         position: 'absolute',
         left: CX,
         top: 1368,
         transform: `translate(-50%,-50%) scale(${0.92 + 0.08 * enter})`,
         opacity: enter,
-        display: 'flex',
-        flexDirection: 'row-reverse',
-        alignItems: 'center',
-        gap: 12,
+        background: '#FFFFFF',
+        border: `5px solid ${INK}`,
+        borderRadius: 999,
+        padding: '2px 30px 8px',
+        fontFamily: FONT,
+        fontSize: 34,
+        fontWeight: 900,
+        color: INK,
+        whiteSpace: 'nowrap',
+        boxShadow: '0 4px 0 rgba(16,35,63,0.28)',
         zIndex: 35,
       }}
     >
-      <div
-        dir="rtl"
-        style={{
-          background: '#FFFFFF',
-          border: `5px solid ${INK}`,
-          borderRadius: 999,
-          padding: '2px 16px 6px',
-          fontFamily: FONT,
-          fontSize: 28,
-          fontWeight: 900,
-          color: INK,
-          whiteSpace: 'nowrap',
-          boxShadow: '0 4px 0 rgba(16,35,63,0.28)',
-          transform: `scale(${pulse})`,
-        }}
-      >
-        نوبت تو!
-      </div>
-      <div
-        style={{
-          width: 440,
-          height: 28,
-          background: 'rgba(16,35,63,0.34)',
-          border: `5px solid ${INK}`,
-          borderRadius: 999,
-          overflow: 'hidden',
-          position: 'relative',
-          boxShadow: '0 4px 0 rgba(16,35,63,0.25)',
-        }}
-      >
-        <div
-          style={{
-            width: `${p * 100}%`,
-            height: '100%',
-            background: urgent
-              ? 'linear-gradient(90deg, #FFC400 0%, #FF9F1C 100%)'
-              : 'linear-gradient(90deg, #FFE066 0%, #FFC400 70%, #FFAA00 100%)',
-            borderRadius: 999,
-            position: 'relative',
-          }}
-        >
-          <div
-            style={{
-              position: 'absolute',
-              right: 2,
-              top: '50%',
-              transform: 'translateY(-50%)',
-              width: 14,
-              height: 14,
-              borderRadius: '50%',
-              background: '#FFFFFF',
-              opacity: 0.92,
-            }}
-          />
-        </div>
-      </div>
-      <div
-        style={{
-          minWidth: 74,
-          height: 46,
-          background: YELLOW,
-          border: `5px solid ${INK}`,
-          borderRadius: 999,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          fontFamily: EN,
-          fontSize: 27,
-          fontWeight: 700,
-          color: INK,
-          boxShadow: '0 4px 0 rgba(16,35,63,0.28)',
-          transform: `scale(${pulse})`,
-        }}
-      >
-        {remSec.toFixed(1)}s
-      </div>
+      نوبت تو
     </div>
   );
 };
 
-// نوار فرمول هم‌عرض کارت‌های ۷۲۰px
+// نوار فرمول هم‌عرض کارت‌های ۷۲۰px؛ هر چیپ فقط با گفته‌شدن بخش خودش ساخته می‌شود
 const FormulaStrip: React.FC<{ frame: number }> = ({ frame }) => {
-  const show =
-    (frame >= B.answerIntro && frame < B.intro) ||
-    (frame >= B.thereIntro && frame < B.therePred) ||
-    (frame >= B.summary && frame < B.comment);
-  if (!show) return null;
-  const thereSec = frame >= B.thereIntro && frame < B.therePred;
+  const guidedSec = frame >= B.yesNoIntro && frame < B.intro;
+  const thereSec = frame >= B.thereYesNo && frame < B.therePred;
   const summarySec = frame >= B.summary && frame < B.comment;
-  const startAt = summarySec ? B.summary : thereSec ? B.thereIntro : B.answerIntro;
-  const enter = popSpring(frame, startAt, 16);
-  const chips = [
-    { t: 'Yes / No', en: true, c: INK },
-    { t: thereSec ? 'there' : summarySec ? 'ضمیر یا there' : 'همان ضمیر', en: thereSec, c: SUBJECT },
-    { t: 'همان فعل to be', en: false, c: TOBE },
-  ];
-  const hl = thereSec
-    ? frame < B.thereFormula
-      ? 0
-      : frame < B.thereVerb
-        ? 1
-        : 2
-    : frame >= B.summary && frame < B.sumYes
-      ? frame < B.sumPron
-        ? 0
-        : frame < B.sumVerb
-          ? 1
-          : 2
-      : -1;
+  if (!guidedSec && !thereSec && !summarySec) return null;
+  const chips = guidedSec
+    ? [
+        { t: 'Yes / No', en: true, c: INK, at: B.yesNoIntro },
+        { t: '،', en: false, c: INK, at: B.comma },
+        { t: 'همان ضمیر', en: false, c: SUBJECT, at: B.returnRule },
+        { t: 'همان فعل to be', en: false, c: TOBE, at: B.returnRule },
+      ]
+    : thereSec
+      ? [
+          { t: 'Yes / No', en: true, c: INK, at: B.thereYesNo },
+          { t: '،', en: false, c: INK, at: B.thereComma },
+          { t: 'there', en: true, c: SUBJECT, at: B.therePron },
+          { t: 'همان فعل to be', en: false, c: TOBE, at: B.thereVerbSay },
+        ]
+      : [
+          { t: 'Yes / No', en: true, c: INK, at: B.summary },
+          { t: '،', en: false, c: INK, at: B.sumComma },
+          { t: 'ضمیر یا there', en: false, c: SUBJECT, at: B.sumPron },
+          { t: 'همان فعل to be', en: false, c: TOBE, at: B.sumVerb },
+        ];
+  const hl = chips.reduce((acc, c, i) => (frame >= c.at ? i : acc), -1);
   return (
     <div
       dir="ltr"
@@ -2303,40 +2254,54 @@ const FormulaStrip: React.FC<{ frame: number }> = ({ frame }) => {
         position: 'absolute',
         left: CX,
         top: 1368,
-        transform: `translate(-50%,-50%) scale(${enter})`,
+        transform: 'translate(-50%,-50%)',
         display: 'flex',
         gap: 6,
         alignItems: 'center',
         zIndex: 35,
       }}
     >
-      {chips.map((c, i) => (
-        <React.Fragment key={c.t}>
-          {i > 0 && (
-            <span style={{ fontFamily: EN, fontSize: 34, fontWeight: 700, color: '#FFFFFF', textShadow: '0 2px 0 rgba(16,35,63,0.4)' }}>
-              +
+      {chips.map((c, i) => {
+        const appear = easeOutBack(seg(frame, c.at, c.at + 14));
+        const visible = frame >= c.at;
+        return (
+          <React.Fragment key={c.t + i}>
+            {i > 0 && (
+              <span
+                style={{
+                  fontFamily: EN,
+                  fontSize: 34,
+                  fontWeight: 700,
+                  color: '#FFFFFF',
+                  textShadow: '0 2px 0 rgba(16,35,63,0.4)',
+                  opacity: visible ? 1 : 0,
+                }}
+              >
+                +
+              </span>
+            )}
+            <span
+              dir={c.en ? 'ltr' : 'rtl'}
+              style={{
+                fontFamily: c.en ? EN : FONT,
+                fontSize: summarySec && i === 1 ? 26 : 30,
+                fontWeight: 900,
+                color: c.c,
+                background: hl === i ? YELLOW : '#FFFDF5',
+                border: `5px solid ${INK}`,
+                borderRadius: 20,
+                padding: '2px 13px 6px',
+                whiteSpace: 'nowrap',
+                boxShadow: hl === i ? '0 5px 0 #1A355E' : '0 4px 0 rgba(16,35,63,0.28)',
+                opacity: visible ? 1 : 0,
+                transform: `scale(${visible ? (0.7 + 0.3 * appear) * (hl === i ? 1.07 : 1) : 0.7}) translateY(${hl === i ? -3 : 0}px)`,
+              }}
+            >
+              {c.t}
             </span>
-          )}
-          <span
-            dir={c.en ? 'ltr' : 'rtl'}
-            style={{
-              fontFamily: c.en ? EN : FONT,
-              fontSize: summarySec && i === 1 ? 26 : 30,
-              fontWeight: 900,
-              color: c.c,
-              background: hl === i ? YELLOW : '#FFFDF5',
-              border: `5px solid ${INK}`,
-              borderRadius: 20,
-              padding: '2px 13px 6px',
-              whiteSpace: 'nowrap',
-              boxShadow: hl === i ? '0 5px 0 #1A355E' : '0 4px 0 rgba(16,35,63,0.28)',
-              transform: hl === i ? 'scale(1.07) translateY(-3px)' : 'scale(1)',
-            }}
-          >
-            {c.t}
-          </span>
-        </React.Fragment>
-      ))}
+          </React.Fragment>
+        );
+      })}
     </div>
   );
 };
@@ -2348,11 +2313,12 @@ const Ending: React.FC<{ frame: number }> = ({ frame }) => {
   const cardEnter = popSpring(frame, B.next, 18);
   const byeT = easeIO(seg(frame, B.bye, B.bye + 16));
   const chips = [
-    { t: 'you', en: true, at: B.next },
-    { t: 'اسم‌ها', en: false, at: B.next + 36 },
+    { t: 'you', en: true, at: B.youChip },
+    { t: 'اسم‌ها', en: false, at: B.namesChip },
   ];
   const cardY = 668 + Math.sin(frame * 0.1) * 6;
-  const mascotX = lerp(190, CX, byeT);
+  const mascotStep = easeIO(seg(frame, B.next, B.youChip)) * 90 + easeIO(seg(frame, B.follow, B.bye)) * 120;
+  const mascotX = lerp(190 + mascotStep, CX, byeT);
   const mascotScale = lerp(0.6, 0.72, byeT);
   const mascotY = lerp(1356, 1342, byeT) + Math.sin(frame * 0.14) * (bye ? 4 : 6);
 
@@ -2379,7 +2345,7 @@ const Ending: React.FC<{ frame: number }> = ({ frame }) => {
           left: CX,
           top: cardY,
           width: 720,
-          height: 486,
+          height: 560,
           transform: `translate(-50%,-50%) scale(${cardEnter})`,
           background: 'linear-gradient(180deg, #FFFDF7 0%, #FFF4DC 100%)',
           border: `8px solid ${INK}`,
@@ -2391,7 +2357,7 @@ const Ending: React.FC<{ frame: number }> = ({ frame }) => {
           flexDirection: 'column',
           alignItems: 'center',
           justifyContent: 'center',
-          gap: 18,
+          gap: 12,
           padding: '22px 26px',
         }}
       >
@@ -2497,8 +2463,8 @@ const Ending: React.FC<{ frame: number }> = ({ frame }) => {
                 fontWeight: 900,
                 color: INK,
                 direction: 'rtl',
-                opacity: frame >= B.follow + 8 ? 1 : 0,
-                transform: `translateY(${(1 - ease(seg(frame, B.follow + 8, B.follow + 22))) * 22}px)`,
+                opacity: frame >= B.follow + 14 ? 1 : 0,
+                transform: `translateY(${(1 - ease(seg(frame, B.follow + 14, B.follow + 28))) * 22}px) scale(${pop(frame, B.follow + 14)})`,
               }}
             >
               لایک و فالو یادت نره
@@ -2579,6 +2545,34 @@ const Ending: React.FC<{ frame: number }> = ({ frame }) => {
   );
 };
 
+
+// نشانه تصمیم Yes/No: یکی است/نیست و هست/نیست، هم‌زمان با همان بخش توضیح
+const DecisionPill: React.FC<{ frame: number }> = ({ frame }) => {
+  const items: { from: number; to: number; text: string; c: string }[] = [
+    { from: B.decisionSame, to: B.decisionDiff, text: 'یکی است ← Yes', c: YES },
+    { from: B.decisionDiff, to: B.yesNoIntro, text: 'یکی نیست ← No', c: NO },
+    { from: B.negQ, to: B.guidedNoFa, text: 'یکی نیست ← No', c: NO },
+    { from: B.thereExists, to: B.thereAbsent, text: 'هست ← Yes', c: YES },
+    { from: B.thereAbsent, to: B.tg1q, text: 'نیست ← No', c: NO },
+  ];
+  const it = items.find((x) => frame >= x.from && frame < x.to);
+  if (!it) return null;
+  return (
+    <div
+      dir="rtl"
+      style={{
+        position: 'absolute', left: CX, top: SIGN_Y + 124,
+        transform: `translate(-50%,-50%) scale(${pop(frame, it.from, 12)})`,
+        background: '#FFFFFF', border: `6px solid ${it.c}`, borderRadius: 999,
+        padding: '2px 28px 8px', fontFamily: FONT, fontSize: 38, fontWeight: 900,
+        color: INK, whiteSpace: 'nowrap', boxShadow: '0 5px 0 rgba(16,35,63,0.28)', zIndex: 36,
+      }}
+    >
+      {it.text}
+    </div>
+  );
+};
+
 // بخش آموزش راهنما
 const Guided: React.FC<{ frame: number; s: Seg }> = ({ frame, s }) => {
   const decl = qLayout(['She', 'is', 'a', 'student.']);
@@ -2606,6 +2600,26 @@ const Guided: React.FC<{ frame: number; s: Seg }> = ({ frame, s }) => {
         : frame < B.negIntro
           ? B.answerIntro
           : B.negIntro;
+
+  // ساخت قدم‌به‌قدم جمله خبری هم‌زمان با توضیح: هر توکن فقط با گفته‌شدن قدم خودش وارد می‌شود
+  const declStarts = [B.declPron, B.declVerb, B.declComp];
+  const declLands = [B.declVerb - 4, B.declComp - 4, B.declEn - 4];
+  const declStep =
+    frame < B.declPron ? -1 : frame < B.declVerb ? 0 : frame < B.declComp ? 1 : 2;
+  const entryU = (start: number, land: number) => easeSine(seg(frame, start, land));
+  const sheEntry = entryU(B.declPron, declLands[0]);
+  const isEntry = entryU(B.declVerb, declLands[1]);
+  const landPulse = (land: number) =>
+    frame >= land && frame < land + 14
+      ? 1 + Math.sin(seg(frame, land, land + 14) * Math.PI) * 0.07
+      : 1;
+  const compCx = (decl[2].cx - decl[2].w / 2 + decl[3].cx + decl[3].w / 2) / 2;
+  const compW = decl[3].cx + decl[3].w / 2 - (decl[2].cx - decl[2].w / 2);
+  const declSlots = [
+    { x: decl[0].cx, w: decl[0].w + 34, label: 'ضمیر یا فاعل', c: SUBJECT },
+    { x: decl[1].cx, w: decl[1].w + 34, label: 'فعل to be', c: TOBE },
+    { x: compCx, w: compW + 30, label: 'ادامه جمله', c: COMP },
+  ];
 
   const compOut = ease(seg(frame, B.negQ, B.negQ + 22));
   const compIn = easeOutBack(seg(frame, B.negQ + 10, B.negQ + 34));
@@ -2643,10 +2657,11 @@ const Guided: React.FC<{ frame: number; s: Seg }> = ({ frame, s }) => {
           frame={frame}
           skipEnterA
           askedChangeAt={B.negQ}
-          s={{ ...s, from: B.question, actual: 'girlStudent', asked: frame >= B.negQ ? 'teacher' : 'student' }}
+          s={{ ...s, from: B.question, actual: 'girlStudent', asked: frame >= B.negQ || (frame >= B.decisionDiff && frame < B.yesNoIntro) ? 'teacher' : 'student' }}
         />
       )}
 
+      <DecisionPill frame={frame} />
       <CardFrame y={QY} h={Q_H} active>
         <div />
       </CardFrame>
@@ -2676,9 +2691,62 @@ const Guided: React.FC<{ frame: number; s: Seg }> = ({ frame, s }) => {
         </Svg>
       )}
 
+      {frame < B.swap + 16 &&
+        declSlots.map((slot, i) => {
+          if (frame < declStarts[i]) return null;
+          const appear = ease(seg(frame, declStarts[i], declStarts[i] + 8));
+          const fadeOut = 1 - seg(frame, B.swap, B.swap + 16);
+          const active = declStep === i && frame < B.declEn;
+          return (
+            <React.Fragment key={slot.label}>
+              <div
+                style={{
+                  position: 'absolute',
+                  left: slot.x,
+                  top: QY,
+                  width: slot.w,
+                  height: 104,
+                  transform: `translate(-50%,-50%) scale(${0.94 + 0.06 * appear})`,
+                  border: `${active ? 7 : 5}px dashed ${slot.c}`,
+                  borderRadius: 26,
+                  background: withAlpha(slot.c, active ? 0.14 : 0.07),
+                  boxShadow: active ? `0 0 0 6px ${withAlpha(slot.c, 0.2)}` : undefined,
+                  opacity: appear * fadeOut,
+                  pointerEvents: 'none',
+                  zIndex: 23,
+                }}
+              />
+              <div
+                dir="rtl"
+                style={{
+                  position: 'absolute',
+                  left: slot.x,
+                  top: QY + 102,
+                  transform: `translate(-50%,-50%) scale(${0.9 + 0.1 * appear})`,
+                  fontFamily: FONT,
+                  fontSize: 29,
+                  fontWeight: 900,
+                  color: '#FFFFFF',
+                  background: slot.c,
+                  border: `4px solid ${INK}`,
+                  borderRadius: 999,
+                  padding: '0 16px 5px',
+                  whiteSpace: 'nowrap',
+                  opacity: appear * fadeOut * (active ? 1 : 0.82),
+                  zIndex: 24,
+                }}
+              >
+                {slot.label}
+              </div>
+            </React.Fragment>
+          );
+        })}
+
       {decl.map((tok, i) => {
         if (i < 2) return null;
-        const enter = easeOutBack(seg(frame, i * 4, i * 4 + 14));
+        const compStart = B.declComp + (i - 2) * 8;
+        const compLand = i === 2 ? B.declEn - 12 : B.declEn - 4;
+        const enter = easeSine(seg(frame, compStart, compLand));
         if (enter <= 0) return null;
         if (i === 3 && frame >= B.negQ) {
           return (
@@ -2711,12 +2779,13 @@ const Guided: React.FC<{ frame: number; s: Seg }> = ({ frame, s }) => {
         return (
           <Tok
             key={i}
-            x={tok.cx}
-            y={QY - (1 - enter) * 48}
+            x={tok.cx + (1 - enter) * 300}
+            y={QY - Math.sin(enter * Math.PI) * 56}
             t={frame >= B.question && i === 3 ? 'student?' : tok.t}
             c={COMP}
             size={tok.size}
-            scale={0.9 + 0.1 * enter}
+            scale={(0.88 + 0.12 * enter) * landPulse(compLand)}
+            opacity={seg(frame, compStart, compStart + 7)}
           />
         );
       })}
@@ -2734,22 +2803,22 @@ const Guided: React.FC<{ frame: number; s: Seg }> = ({ frame, s }) => {
             <CopySourceHalo frame={frame} x={ques[1].cx} y={QY} w={ques[1].w} c={SUBJECT} triggers={liftTriggers} />
             <CopySourceHalo frame={frame} x={ques[0].cx} y={QY} w={ques[0].w} c={TOBE} triggers={liftTriggers} />
             <Tok
-              x={sheX}
-              y={QY + arcShe * 76}
+              x={sheX - (1 - sheEntry) * 300}
+              y={QY + arcShe * 112 + (1 - sheEntry) * 130 - Math.sin(sheEntry * Math.PI) * 40}
               t={swapT < 0.5 ? 'She' : 'she'}
               c={SUBJECT}
               size={ques[1].size}
-              scale={(1 + arcShe * 0.08) * shePulse}
-              opacity={sheOpacity}
+              scale={(0.88 + 0.12 * sheEntry + arcShe * 0.08) * shePulse * landPulse(declLands[0])}
+              opacity={sheOpacity * seg(frame, B.declPron, B.declPron + 7)}
             />
             <Tok
               x={isX}
-              y={QY - arcIs * 76}
+              y={QY - arcIs * 112 - (1 - isEntry) * 190}
               t={swapV < 0.5 ? 'is' : 'Is'}
               c={TOBE}
               size={ques[0].size}
-              scale={(1 + arcIs * 0.08) * isPulse}
-              opacity={isOpacity}
+              scale={(0.88 + 0.12 * isEntry + arcIs * 0.08) * isPulse * landPulse(declLands[1])}
+              opacity={isOpacity * seg(frame, B.declVerb, B.declVerb + 7)}
             />
           </>
         );
@@ -2788,13 +2857,14 @@ export const ScenePart8: React.FC = () => {
           frame < B.next && (
             <>
               <Title frame={frame} label={s.label} popAt={s.from} seriesLabel={s.seriesLabel} />
-              <Sign frame={frame} s={s} />
+              <Sign frame={frame} s={s} blank={Boolean(s.blank)} />
+              <DecisionPill frame={frame} />
               <CardFrame y={QY} h={Q_H} active>
                 <div />
               </CardFrame>
-              {q.map((tok, i) => {
-                const at = s.from + i * 7;
-                const enter = sameQ ? 1 : easeOutBack(seg(frame, at, at + 13));
+              {!s.blank && q.map((tok, i) => {
+                const at = s.from + i * 3;
+                const enter = sameQ ? 1 : easeOutBack(seg(frame, at, at + 10));
                 if (enter <= 0) return null;
                 const pulse = (i === s.pron && pulsePron) || (i === s.verb && pulseVerb);
                 const scYes = swapSchedule(s, 'yes');

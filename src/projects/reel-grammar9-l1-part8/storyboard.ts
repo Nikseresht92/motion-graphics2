@@ -1,42 +1,42 @@
 import { defineNarrationScript } from '../../engine';
 export const G9P8_FPS=30;
-// نسخه ۹ (ترتیب محمد): آموزش کامل اول، پیش‌بینی بعد؛ ضمیرهای آسان، بعد بخش جدا There با فرمول خودش.
-// جمله خبری → جابه‌جایی فعل to be و ضمیر در سؤال →
-// برگشتن ضمیر و همان فعل در جواب کوتاه (Yes فعل کامل/مخفف نمیاد، No معمولاً not می‌چسبد) →
-// مثال راهنمای مثبت و منفی → هشت پیش‌بینی ۲٫۵ ثانیه‌ای فقط با he/she/it/we/they.
-// صدای یکپارچه تازه Leda؛ بعد از هر جواب ۲ ثانیه سکوت تا حرکت توکن‌ها آرام و کامل دیده شود.
-// زیرنویس جواب با نشستن توکن‌ها می‌آید، نه جلوتر. فرمول یکدست بدون there.
-export const G9P8_BEATS={decl:0,declEn:26,declFa:80,swap:130,swapMove:147,question:207,questionFa:254,answerIntro:296,returnRule:340,guidedYes:430,guidedYesFa:466,yesRule:489,yesNoContr:536,negIntro:566,negQ:600,negQFa:640,noRule:685,noAttach:752,guidedNo:802,guidedNoFa:842,intro:865,posLabel:921,p1q:965,p1a:1072,p2q:1175,p2a:1254,p3q:1336,p3a:1440,p4q:1523,p4a:1633,negLabel:1716,n1q:1751,n1a:1857,n2q:1940,n2a:2046,n3q:2129,n3a:2231,n4q:2334,n4a:2440,thereIntro:2538,thereLike:2569,thereFormula:2644,thereVerb:2687,tg1q:2756,tg1Fa:2786,tg1a:2821,tg1aFa:2861,tg2q:2907,tg2Fa:2938,tg2a:2982,tg2aFa:3032,therePred:3074,tp1q:3124,tp1a:3230,tp2q:3330,tp2a:3434,summary:3530,sumPron:3597,sumVerb:3637,sumYes:3683,sumNo:3742,comment:3813,commentFa:3849,commentWrite:3895,next:3979,nextQ:4033,follow:4075,bye:4124,end:4162} as const;
-export const G9P8_SCENES=[{id:'main',label:'ReelGrammar9L1Part8',from:0,durationInFrames:4162}] as const;
-export const G9P8_VIDEO_CONFIG={id:'ReelGrammar9L1Part8',durationInFrames:4162,fps:G9P8_FPS,width:1080,height:1920} as const;
+// نسخه آماده ساخت صدای نهایی (صدای فعلی قدیمی و ناهماهنگ با متن تازه است؛ در index پخش نمی‌شود).
+// حرکت توکن‌ها عمداً کند است؛ صدای آینده باید با تصویر هماهنگ، بدون بریدگی و با مکث فقط در مرز طبیعی جمله ساخته شود.
+// مکث تمرین دقیق ۲٫۵ ثانیه سکوت؛ کلمه جواب هنگام نشستن توکن گفته می‌شود؛ زیرنویس کامل بعد از کامل‌شدن جواب.
+export const G9P8_BEATS={decl:0,declPron:70,declVerb:118,declComp:159,declEn:205,declFa:255,swap:294,swapMove:327,question:423,questionFa:465,answerIntro:523,decision:626,decisionSame:665,decisionDiff:705,yesNoIntro:746,comma:867,returnRule:917,guidedYes:1045,guidedYesFa:1071,yesRule:1113,yesNoContr:1166,negIntro:1202,negQ:1242,negQFa:1278,noRule:1320,noAttach:1346,guidedNo:1447,guidedNoFa:1484,intro:1522,posLabel:1598,p1q:1651,p1a:1781,p2q:1823,p2a:1947,p3q:1989,p3a:2117,p4q:2159,p4a:2290,negLabel:2332,n1q:2372,n1a:2500,n2q:2560,n2a:2684,n3q:2744,n3a:2870,n4q:2930,n4a:3063,thereIntro:3123,thereLike:3190,thereYesNo:3237,thereComma:3282,thereFormula:3327,therePron:3327,thereVerbSay:3359,thereVerb:3363,thereDecision:3435,thereExists:3460,thereAbsent:3485,tg1q:3510,tg1Fa:3542,tg1a:3592,tg1aFa:3717,tg2q:3762,tg2Fa:3795,tg2a:3846,tg2aFa:3951,therePred:3999,tp1q:4038,tp1a:4169,tp2q:4271,tp2a:4397,summary:4517,sumComma:4583,sumPron:4628,sumVerb:4673,sumYes:4748,sumNo:4810,comment:4902,commentFa:4944,commentWrite:4998,next:5073,youChip:5107,namesChip:5116,nextQ:5128,follow:5173,bye:5217,end:5263} as const;
+export const G9P8_SCENES=[{id:'main',label:'ReelGrammar9L1Part8',from:0,durationInFrames:5263}] as const;
+export const G9P8_VIDEO_CONFIG={id:'ReelGrammar9L1Part8',durationInFrames:5263,fps:G9P8_FPS,width:1080,height:1920} as const;
 const L=(id:string,startSec:number,endSec:number,text:string,chunks:string[],chunkStarts:number[])=>({id,startSec,endSec,text,chunks,chunkStarts,speaker:'hero' as const});
 const G9P8_LINES=[
-L('decl',0,4.32,'جمله خبری: She is a student. او دانش‌آموزه.',['جمله خبری:','She is a student.','او دانش‌آموزه.'],[0,0.86,2.66]),
-L('swap',4.32,9.86,'تو سؤال، فعل to be و ضمیر جابه‌جا می‌شن: Is she a student؟ او دانش‌آموزه؟',['تو سؤال، فعل to be و ضمیر','جابه‌جا می‌شن:','Is she a student؟','او دانش‌آموزه؟'],[4.32,5.60,6.90,8.46]),
-L('answer',9.86,16.30,'حالا جواب کوتاه: ضمیر و همان فعل to be سر جاشون برمی‌گردن: Yes, she is؛ بله، هست.',['حالا جواب کوتاه:','ضمیر و همان فعل to be','سر جاشون برمی‌گردن:','Yes,','she is؛ بله، هست.'],[9.86,11.34,12.60,13.00,14.07]),
-L('yes',16.30,18.86,'تو Yes فعل کامل میاد، مخفف نمیاد.',['تو Yes فعل کامل میاد،','مخفف نمیاد.'],[16.30,17.88]),
-L('neg',18.86,28.84,'حالا جواب منفی: Is she a teacher؟ او معلمه؟ تو No معمولاً not به فعل می‌چسبه و مخفف منفی ساخته می‌شه: No, she isn\'t؛ نه، نیست.',['حالا جواب منفی:','Is she a teacher؟','او معلمه؟','تو No معمولاً not به فعل می‌چسبه','و مخفف منفی ساخته می‌شه:','No, she isn\'t؛ نه، نیست.'],[18.86,20.00,21.35,22.84,25.06,26.73]),
-L('intro',28.84,32.16,'حالا قبل از من جواب رو پیش‌بینی کن. اول جواب‌های مثبت:',['حالا قبل از من','جواب رو پیش‌بینی کن.','اول جواب‌های مثبت:'],[28.84,29.90,30.70]),
-L('p1',32.16,39.18,'Is he a student؟ Yes, he is.',['Is he a student؟','Yes,','he is.'],[32.16,36.26,37.73]),
-L('p2',39.18,44.55,'Is it a book؟ Yes, it is.',['Is it a book؟','Yes,','it is.'],[39.18,42.34,43.81]),
-L('p3',44.55,50.77,'Are we students؟ Yes, we are.',['Are we students؟','Yes,','we are.'],[44.55,48.54,50.01]),
-L('p4',50.77,57.19,'Are they students؟ Yes, they are.',['Are they students؟','Yes,','they are.'],[50.77,54.95,56.42]),
-L('negLabel',57.19,58.37,'حالا جواب‌های منفی:',['حالا جواب‌های منفی:'],[57.19]),
-L('n1',58.37,64.66,'Is he a teacher؟ No, he isn\'t.',['Is he a teacher؟','No,','he isn\'t.'],[58.37,62.45,64.51]),
-L('n2',64.66,70.96,'Is it a pen؟ No, it isn\'t.',['Is it a pen؟','No,','it isn\'t.'],[64.66,68.75,70.82]),
-L('n3',70.96,77.11,'Are we teachers؟ No, we aren\'t.',['Are we teachers؟','No,','we aren\'t.'],[70.96,74.91,76.98]),
-L('n4',77.81,84.60,'Are they teachers؟ No, they aren\'t.',['Are they teachers؟','No,','they aren\'t.'],[77.81,81.85,83.92]),
-L('there',84.60,91.88,'حالا there. there هم مثل ضمیر انجام می‌شه: Yes یا No، there، همان فعل to be سؤال.',['حالا there.','there هم مثل ضمیر انجام می‌شه:','Yes یا No، there،','همان فعل to be سؤال.'],[84.60,85.62,88.14,89.58]),
-L('tg1',91.88,96.90,'Is there a book؟ کتابی هست؟ Yes, there is؛ بله، هست.',['Is there a book؟','کتابی هست؟','Yes,','there is؛ بله، هست.'],[91.88,92.88,94.00,95.17]),
-L('tg2',96.90,102.48,'Is there a pen؟ خودکاری هست؟ No, there isn\'t؛ نه، نیست.',['Is there a pen؟','خودکاری هست؟','No,','there isn\'t؛ نه، نیست.'],[96.90,97.92,99.30,100.73]),
-L('therePred',102.48,104.12,'حالا پیش‌بینی کن:',['حالا پیش‌بینی کن:'],[102.48]),
-L('tp1',104.12,111.01,'Are there books؟ Yes, there are.',['Are there books؟','Yes,','there are.'],[104.12,108.19,109.66]),
-L('tp2',111.01,117.68,'Are there pens؟ No, there aren\'t.',['Are there pens؟','No,','there aren\'t.'],[111.01,114.99,117.06]),
-L('summary',117.68,127.10,'جمع‌بندی: Yes یا No، همان ضمیر یا there، همان فعل to be سؤال. Yes فعل کامل؛ No معمولاً مخفف منفی.',['جمع‌بندی: Yes یا No،','همان ضمیر یا there،','همان فعل to be سؤال.','Yes فعل کامل؛','No معمولاً مخفف منفی.'],[117.68,119.90,121.22,122.76,124.72]),
-L('comment',127.10,132.64,'Are there teachers؟ معلم‌هایی هستن؟ جواب منفی کوتاه رو تو کامنت بنویس.',['Are there teachers؟','معلم‌هایی هستن؟','جواب منفی کوتاه رو','تو کامنت بنویس.'],[127.10,128.30,129.84,130.90]),
-L('next',132.64,135.84,'قسمت بعد: you و اسم‌ها تو جواب چی می‌شن؟',['قسمت بعد: you و اسم‌ها','تو جواب چی می‌شن؟'],[132.64,134.44]),
-L('follow',135.84,137.48,'لایک و فالو یادت نره.',['لایک و فالو یادت نره.'],[135.84]),
-L('bye',137.48,138.72,'می‌بینمت!',['می‌بینمت!'],[137.48]),
+L('decl',0.00,9.79,'جمله خبری اینجوری ساخته می\u200cشه: ضمیر یا فاعل، بعد فعل to be، بعد ادامه جمله: She is a student. او یک دانش\u200cآموزه.',['جمله خبری اینجوری ساخته می\u200cشه:', 'ضمیر یا فاعل،', 'بعد فعل to be،', 'بعد ادامه جمله:', 'She is a student.', 'او یک دانش\u200cآموزه.'],[0, 2.35, 3.95, 5.29, 6.82, 8.5]),
+L('swap',9.79,17.44,'برای سوالی کردنش، جای فعل to be و ضمیر یا فاعل عوض می\u200cشه: Is she a student؟ آیا او یک دانش\u200cآموز است؟',['برای سوالی کردنش،', 'جای فعل to be و ضمیر یا فاعل', 'عوض می\u200cشه:', 'Is she a student؟', 'آیا او یک دانش\u200cآموز است؟'],[9.79, 10.9, 12.99, 14.1, 15.5]),
+L('answerIntro',17.44,20.87,'حالا چطور به این سؤال جواب کوتاه Yes/No بدهیم؟',['حالا چطور به این سؤال','جواب کوتاه Yes/No بدهیم؟'],[17.44,18.57]),
+L('decision',20.87,24.87,'اول واقعیت و سؤال را مقایسه کن. یکی‌ان؟ Yes. یکی نیستن؟ No.',['اول واقعیت و سؤال را مقایسه کن.', 'یکی‌ان؟ Yes.', 'یکی نیستن؟ No.'],[20.87, 22.17, 23.5]),
+L('answerMethod',24.87,37.1,'اول Yes یا No میاد؛ Yes یعنی بله و No یعنی خیر. بعد یک کاما می\u200cذاریم. بعد جای ضمیر و همان فعل to be موجود در سؤال را جابه\u200cجا می\u200cکنیم: Yes, she is؛ بله، هست.',['اول Yes یا No میاد؛','Yes یعنی بله و No یعنی خیر.','بعد یک کاما می\u200cذاریم.','بعد جای ضمیر و همان فعل to be','موجود در سؤال را جابه\u200cجا می\u200cکنیم:','Yes,','she is؛ بله، هست.'],[24.87,26.54,28.89,30.56,32.45,34.83,34.9]),
+L('yes',37.10,40.05,'تو Yes فعل کامل میاد؛ مخفف نمیاد.',['تو Yes فعل کامل میاد؛', 'مخفف نمیاد.'],[37.1, 38.87]),
+L('neg',40.05,50.72,'حالا جواب منفی: Is she a teacher؟ آیا او یک معلمه؟ تو No معمولاً not به فعل می\u200cچسبه و شکل کوتاه منفی ساخته می\u200cشه: No, she isn\'t؛ نه، نیست.',['حالا جواب منفی:', 'Is she a teacher؟', 'آیا او یک معلمه؟', 'تو No معمولاً not به فعل می\u200cچسبه', 'و شکل کوتاه منفی ساخته می\u200cشه:', 'No,', 'she isn\'t؛ نه، نیست.'],[40.05, 41.41, 42.59, 43.98, 46.19, 48.25, 49.23]),
+L('intro',50.72,55.03,'حالا نوبت توئه؛ قبل از من جواب بده. اول جواب\u200cهای مثبت:',['حالا نوبت توئه؛', 'قبل از من جواب بده.', 'اول جواب\u200cهای مثبت:'],[50.72, 51.55, 53.27]),
+L('p1',55.03,60.76,'Is he a student؟ Yes, he is.',['Is he a student؟', 'Yes,', 'he is.'],[55.03, 59.36, 59.77]),
+L('p2',60.76,66.30,'Is it a book؟ Yes, it is.',['Is it a book؟', 'Yes,', 'it is.'],[60.76, 64.9, 65.3]),
+L('p3',66.30,71.96,'Are we students؟ Yes, we are.',['Are we students؟', 'Yes,', 'we are.'],[66.3, 70.56, 70.97]),
+L('p4',71.96,77.74,'Are they students؟ Yes, they are.',['Are they students؟', 'Yes,', 'they are.'],[71.96, 76.34, 76.73]),
+L('negLabel',77.74,79.08,'حالا جواب\u200cهای منفی:',['حالا جواب\u200cهای منفی:'],[77.74]),
+L('n1',79.08,85.34,'Is he a teacher؟ No, he isn\'t.',['Is he a teacher؟', 'No,', 'he isn\'t.'],[79.08, 83.34, 84.33]),
+L('n2',85.34,91.47,'Is it a pen؟ No, it isn\'t.',['Is it a pen؟', 'No,', 'it isn\'t.'],[85.34, 89.47, 90.47]),
+L('n3',91.47,97.66,'Are we teachers؟ No, we aren\'t.',['Are we teachers؟', 'No,', 'we aren\'t.'],[91.47, 95.66, 96.67]),
+L('n4',97.66,104.11,'Are they teachers؟ No, they aren\'t.',['Are they teachers؟', 'No,', 'they aren\'t.'],[97.66, 102.11, 103.1]),
+L('there',104.11,114.48,'حالا سؤال\u200cهایی که با there ساخته می\u200cشن. با there هم همین کارو می\u200cکنیم: Yes یا No، یک کاما، جابه\u200cجا کردن there و همان فعل to be موجود در سؤال.',['حالا سؤال\u200cهایی که با there ساخته می\u200cشن.', 'با there هم همین کارو می\u200cکنیم:', 'Yes یا No،', 'یک کاما،', 'جابه\u200cجا کردن there', 'و همان فعل to be موجود در سؤال.'],[104.11, 106.34, 107.89, 109.38, 110.88, 111.97]),
+L('thereDecision',114.48,116.98,'اگر هست، Yes؛ اگر نیست، No.',['اگر هست، Yes؛', 'اگر نیست، No.'],[114.48, 115.73]),
+L('tg1',116.98,125.40,'Is there a book؟ آیا یک کتاب وجود دارد؟ Yes, there is؛ بله، وجود دارد.',['Is there a book؟', 'آیا یک کتاب وجود دارد؟', 'Yes,', 'there is؛ بله، وجود دارد.'],[116.98, 118.06, 119.73, 123.90]),
+L('tg2',125.40,133.30,'Is there a pen؟ آیا یک خودکار وجود دارد؟ No, there isn\'t؛ نه، وجود ندارد.',['Is there a pen؟', 'آیا یک خودکار وجود دارد؟', 'No,', 'there isn\'t؛ نه، وجود ندارد.'],[125.40, 126.51, 128.21, 131.70]),
+L('therePred',133.31,134.59,'حالا نوبت توئه.',['حالا نوبت توئه.'],[133.31]),
+L('tp1',134.59,142.37,'Are there books؟ Yes, there are.',['Are there books؟', 'Yes,', 'there are.'],[134.59, 138.97, 141.23]),
+L('tp2',142.38,150.57,'Are there pens؟ No, there aren\'t.',['Are there pens؟', 'No,', 'there aren\'t.'],[142.37, 146.57, 149.85]),
+L('summary',150.58,163.39,'جمع\u200cبندی: Yes یا No، یک کاما، همان ضمیر یا there، همان فعل to be سؤال. تو Yes فعل کامل میاد؛ تو No معمولاً شکل کوتاه منفی.',['جمع\u200cبندی: Yes یا No،', 'یک کاما،', 'همان ضمیر یا there،', 'همان فعل to be سؤال.', 'تو Yes فعل کامل میاد؛', 'تو No معمولاً شکل کوتاه منفی.'],[150.58, 152.77, 154.27, 155.75, 158.26, 160.33]),
+L('comment',163.39,169.10,'Are there teachers؟ معلم\u200cهایی هستن؟ جواب منفی کوتاه رو تو کامنت بنویس.',['Are there teachers؟', 'معلم\u200cهایی هستن؟', 'جواب منفی کوتاه رو', 'تو کامنت بنویس.'],[163.39, 164.80, 166.61, 167.65]),
+L('next',169.10,172.42,'قسمت بعد: you و اسم\u200cها تو جواب چی می\u200cشن؟',['قسمت بعد:', 'you و اسم\u200cها', 'تو جواب چی می\u200cشن؟'],[169.10, 170.24, 170.94]),
+L('follow',172.42,173.91,'لایک و فالو یادت نره.',['لایک و فالو یادت نره.'],[172.42]),
+L('bye',173.91,175.42,'می\u200cبینمت!',['می\u200cبینمت!'],[173.91]),
 ] as const;
 export const G9P8_NARRATION=defineNarrationScript([...G9P8_LINES]);
 export const G9P8_SUBTITLES=G9P8_LINES.map(({startSec,endSec,text,chunks,chunkStarts})=>({startSec,endSec,text,chunks:[...chunks],chunkStarts:[...chunkStarts]}));
