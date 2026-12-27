@@ -1,0 +1,53 @@
+# قسمت ۴: سؤالی کردن و جواب کوتاه (Prospect 9، درس ۱)
+
+صدا: Leda، یک ترک یکپارچه، ۱۷۶٫۴ ثانیه.
+
+- **hook1**: She's kind. یعنی او مهربان است.
+- **hook2**: حالا چطور بپرسیم: آیا او مهربان است؟
+- **hook3**: قسمت چهار: سؤالی کردن و جواب کوتاه!
+- **rule1**: قانونش خیلی ساده است: فعل می‌پره و میاد اول جمله، قبل از ضمیر.
+- **rule2**: یعنی اول فعل، بعد ضمیر، بعد بقیه‌ی جمله.
+- **rule3**: آخرش هم علامت سؤال می‌ذاریم و صدامون آخر جمله می‌ره بالا.
+- **phase1**: اول فقط فرم‌ها رو ببین، بدون جمله‌ی طولانی.
+- **amI**: Am I? یعنی آیا من هستم؟
+- **isHe**: Is he? آیا او هست؟
+- **isShe**: Is she? آیا او هست؟
+- **isIt**: Is it? آیا آن هست؟
+- **areWe**: Are we? آیا ما هستیم؟
+- **areYou**: Are you? آیا تو هستی، یا شما هستید؟
+- **areThey**: Are they? آیا آن‌ها هستند؟
+- **sentIntro**: حالا توی جمله. She is kind.
+- **swap**: فعل می‌پره قبل از ضمیر: Is she kind? یعنی آیا او مهربان است؟
+- **careful**: careful یعنی مراقب. Is he careful? یعنی آیا او مراقب است؟
+- **zahra**: talkative یعنی پرحرف. Is Zahra talkative? یعنی آیا زهرا پرحرف است؟
+- **zahraWhy**: یک نفره، پس فعل یک‌نفره میاد.
+- **upset**: upset یعنی ناراحت. Are they upset? یعنی آیا آن‌ها ناراحت‌اند؟
+- **twoNames**: دو اسم کنار هم یعنی آن‌ها: Are Ali and Zahra upset? یعنی آیا علی و زهرا ناراحت‌اند؟
+- **itCold**: Is it cold? یعنی آیا هوا سرد است؟
+- **youStudents**: Are you students? یعنی آیا شما دانش‌آموزید؟
+- **shortIntro**: حالا جواب کوتاه. فقط بله یا نه، ضمیر و فعل رو می‌گیم؛ بقیه‌ی جمله رو تکرار نمی‌کنیم.
+- **yesI**: Yes, I am. یعنی بله، هستم.
+- **noI**: No, I'm not. یعنی نه، نیستم.
+- **yesHe**: Yes, he is. بله، هست.
+- **noHe**: No, he isn't. نه، نیست. He's not هم درسته و هم‌معنیه.
+- **sheItShort**: برای اوی دختر و آن هم همینه: Yes, she is. No, she isn't. Yes, it is. No, it isn't.
+- **weShort**: Yes, we are. بله، هستیم. No, we aren't. نه، نیستیم.
+- **youShort**: Yes, you are. بله، هستی یا هستید. No, you aren't. نه، نیستی یا نیستید.
+- **theyShort**: Yes, they are. بله، هستند. No, they aren't. نه، نیستند. They're not هم درسته.
+- **yesNoContract**: قانون مخفف در جواب کوتاه: با بله هیچ‌وقت مخفف نمی‌کنیم.
+- **yesTrap**: Yes, I'm غلطه؛ بگو Yes, I am.
+- **noContract**: با نه می‌تونیم مخفف کنیم: No, I'm not. No, she isn't. No, they aren't.
+- **trapsIntro**: دام‌ها! Is you غلطه، چون این ضمیر با فعل چندنفره میاد: Are you?
+- **trapAreHe**: Are he هم غلطه، چون او یک نفره: Is he?
+- **trapAmnt**: No, I amn't اصلاً وجود نداره؛ برای من فقط No, I'm not درسته.
+- **trapOrder**: ترتیب رو هم قاطی نکن: She is kind? سؤال نیست؛ فعل باید بیاد اول: Is she kind?
+- **exercise**: تمرین سریع: بگو آیا آن‌ها ناراحت‌اند؟
+- **exerciseAns**: آفرین! Are they upset?
+- **summary1**: یادت بمونه: فعل میاد قبل از ضمیر و آخر جمله علامت سؤال میاد.
+- **summary2**: Am I? Is he, she, it? Are we, you, they?
+- **summary3**: جواب کوتاه: Yes, I am. No, I'm not. و با بله مخفف نمی‌کنیم.
+- **comment1**: نوبت توئه! جواب منفی کوتاه رو کامل کن: Are they upset? No, جای خالی.
+- **comment2**: یعنی نه، آن‌ها ناراحت نیستند. جواب رو کامنت کن!
+- **closing1**: قسمت پنج: There is و There are با a و an؛ یعنی هست و هستند برای چیزها.
+- **closing2**: اگه یاد گرفتی لایک کن و برای قسمت پنج فالو کن تا از دستش ندی!
+- **goodbye**: می‌بینمت!

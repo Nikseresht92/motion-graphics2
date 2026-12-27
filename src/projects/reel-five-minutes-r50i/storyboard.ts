@@ -183,15 +183,15 @@ export const ROOMMATE_APPEARANCE: HumanAppearance = {
  */
 export const R50I_MUSIC_CONFIG = {
   /** نقطه شروع آهنگ موردعلاقه (به ثانیه) — برای انتخاب دقیق کورس یا بخش جذاب آهنگ */
-  favoriteStartFromSec: 0,
+  favoriteStartFromSec: 149,
   /** نقطه شروع موسیقی پس‌زمینه اصلی (به ثانیه) */
   bgmStartFromSec: 0,
   /** ولوم موسیقی پس‌زمینه در مکث‌ها و هنگام صحبت گوینده */
   bgmVolume: 0.16,
   bgmDuckedVolume: 0.055,
   /** ولوم آهنگ موردعلاقه در مکث‌ها و هنگام صحبت گوینده (برای حفظ کامل وضوح voiceover) */
-  favoriteVolume: 0.34,
-  favoriteDuckedVolume: 0.1,
+  favoriteVolume: 0.75,
+  favoriteDuckedVolume: 0.2,
   /** مدت کراس‌فید نرم بین موسیقی پس‌زمینه و آهنگ موردعلاقه (فریم) */
   crossfadeFrames: 14,
 } as const;

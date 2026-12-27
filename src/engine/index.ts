@@ -146,6 +146,15 @@ export {
 export type { HumanPose, QuadrupedPose } from './rigging/poses';
 
 export { HumanCharacter } from './rigging/HumanCharacter';
+
+export { MascotCharacter } from './rigging/MascotCharacter';
+export type {
+  MascotCharacterProps,
+  MascotEmotion,
+  MascotLook,
+  MascotMouth,
+  MascotPose,
+} from './rigging/MascotCharacter';
 export type {
   HumanAppearance,
   HumanCharacterProps,
@@ -212,6 +221,27 @@ export {
   ProceduralCitySkyline,
   ProceduralDeskSetup,
 } from './graphics/ProceduralProps';
+
+/* ============================================================================
+   ۵الف. سبک جسورانه اشباع (graphics/BoldStyle.tsx) — برست، پس‌زمینه روشن،
+   عنوان استیکری، چیپ و مهر وضعیت؛ برای ریل‌های آموزشی چشم‌نواز
+============================================================================ */
+export {
+  BRIGHT_PALETTE,
+  BrightBackdrop,
+  Burst,
+  StatusStamp,
+  StickerChip,
+  StickerTitle,
+} from './graphics/BoldStyle';
+export type {
+  BrightBackdropProps,
+  BrightPalette,
+  BurstProps,
+  StatusStampProps,
+  StickerChipProps,
+  StickerTitleProps,
+} from './graphics/BoldStyle';
 export type {
   ProceduralChartCardProps,
   ProceduralCitySkylineProps,
